@@ -1,0 +1,34 @@
+# A worker in default that calls migdemo through a workload dependency.
+# Used by test 38 to show the script refuses --cutover while a dependant exists.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: migdemo-caller
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/worker
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata:
+  name: migdemo-caller-workload
+  namespace: default
+spec:
+  owner:
+    componentName: migdemo-caller
+    projectName: default
+  container:
+    image: "ghcr.io/openchoreo/samples/greeter-service:latest"
+    command: [sleep, "3600"]
+  dependencies:
+    endpoints:
+      - component: migdemo
+        name: http
+        visibility: project
+        envBindings:
+          address: MIGDEMO_URL

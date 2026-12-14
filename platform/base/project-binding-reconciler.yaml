@@ -1,0 +1,122 @@
+# every Project gets a ProjectReleaseBinding for every Environment in its
+# DeploymentPipeline, and loses them with the Project. OpenChoreo only fills
+# `projectRelease` on a binding that exists; nothing creates the binding.
+# See docs/learn/project-bindings.md.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: project-binding-reconciler, namespace: openchoreo-control-plane}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: project-binding-reconciler}
+rules:
+  - {apiGroups: [""], resources: [namespaces], verbs: [list]}
+  - apiGroups: [openchoreo.dev]
+    resources: [projects, deploymentpipelines, environments]
+    verbs: [get, list]
+  - apiGroups: [openchoreo.dev]
+    resources: [projectreleasebindings]
+    verbs: [get, list, create, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: project-binding-reconciler}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: project-binding-reconciler}
+subjects: [{kind: ServiceAccount, name: project-binding-reconciler, namespace: openchoreo-control-plane}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: project-binding-reconciler, namespace: openchoreo-control-plane}
+data:
+  reconcile.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    T=$(mktemp -d); rc=0
+    for ns in $(kubectl get ns -l openchoreo.dev/control-plane=true -o jsonpath='{.items[*].metadata.name}'); do
+      for k in projects deploymentpipelines environments projectreleasebindings; do
+        kubectl get "$k" -n "$ns" -o json > "$T/$k.json"
+      done
+      # "<project> <env>" for every env of the project's pipeline that exists here
+      jq -r --slurpfile d "$T/deploymentpipelines.json" --slurpfile e "$T/environments.json" '
+        ($e[0].items | map(.metadata.name)) as $have
+        | ($d[0].items | map({key: .metadata.name, value: [.spec.promotionPaths[]?
+            | .sourceEnvironmentRef.name, (.targetEnvironmentRefs[]?.name)] | unique}) | from_entries) as $pipe
+        | .items[] | select(.metadata.deletionTimestamp | not) | .metadata.name as $p
+        | ($pipe[.spec.deploymentPipelineRef.name] // [])[] | select(. as $x | $have | index($x)) | "\($p) \(.)"
+      ' "$T/projects.json" | sort > "$T/want"
+      # terminating bindings count as existing so a delete in progress is not undone
+      jq -r '.items[] | "\(.spec.owner.projectName) \(.spec.environment)"' "$T/projectreleasebindings.json" | sort > "$T/have"
+      while read -r p e; do
+        [ -n "$p" ] || continue
+        if kubectl create -f - >/dev/null <<YAML
+    apiVersion: openchoreo.dev/v1alpha1
+    kind: ProjectReleaseBinding
+    metadata:
+      name: $p-$e
+      namespace: $ns
+      labels: {openchoreo.dev/project: $p, openchoreo.dev/environment: $e}
+    spec:
+      owner: {projectName: $p}
+      environment: $e
+      environmentConfigs:
+        namespaceLabels:
+          pod-security.kubernetes.io/enforce: baseline
+          pod-security.kubernetes.io/warn: restricted
+          pod-security.kubernetes.io/audit: restricted
+    YAML
+        then echo "created $ns/$p-$e"; else echo "FAIL create $ns/$p-$e"; rc=1; fi
+      done < <(grep -vxFf "$T/have" "$T/want" || true)
+      jq -r --slurpfile p "$T/projects.json" '
+        ($p[0].items | map(.metadata.name)) as $names
+        | .items[] | select((.metadata.deletionTimestamp | not) and (.spec.owner.projectName as $x | $names | index($x) | not))
+        | "\(.metadata.name) \(.spec.owner.projectName)"
+      ' "$T/projectreleasebindings.json" | while read -r b p; do
+        if kubectl delete projectreleasebinding "$b" -n "$ns" --wait=false >/dev/null
+        then echo "deleted $ns/$b (project $p is gone)"; else echo "FAIL delete $ns/$b"; fi
+      done
+    done
+    exit $rc
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: project-binding-reconciler, namespace: openchoreo-control-plane}
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 60
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 55
+      template:
+        spec:
+          serviceAccountName: project-binding-reconciler
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: reconcile
+              # kubectl 1.36 + jq + bash; tag built 2026-11-29, pinned by index digest
+              image: alpine/k8s:1.36.7@sha256:43858221294d9744b8782bd5f7b11da782e9f635d3a7e07738800f8482a5a757
+              command: [bash, /scripts/reconcile.sh]
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: TMPDIR, value: /tmp}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              resources:
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {memory: 256Mi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: scripts, configMap: {name: project-binding-reconciler}}
+            - {name: tmp, emptyDir: {}}

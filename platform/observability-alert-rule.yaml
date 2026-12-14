@@ -1,0 +1,62 @@
+# the sample Component `built` with the observability-alert-rule
+# ClusterTrait attached.
+#
+# The rule itself is NOT written by hand: the ClusterTrait's spec.creates
+# template renders an ObservabilityAlertRule (group openchoreo.dev) named
+# <component>-<instanceName> in the observability plane when the component
+# has an observabilityPlaneRef. The trait parameters below (description,
+# source, condition) are required; severity defaults to "warning" and
+# enabled/actions default to true/none per environment, so no
+# traitEnvironmentConfigs are needed here.
+#
+# The condition is a log alert on "greeted" with operator gte and threshold
+# 1: the greeter image logs one '"msg":"greeted"' line per request, so a
+# single request through the gateway fires it (hello would never fire: it
+# only logs a startup line). The observer backend rejects threshold 0
+# ("condition.threshold must be greater than zero"), hence gte 1. A
+# notification channel is mandatory: dev-alerts-webhook (created by
+# tests/acceptance/12-alert-fires.sh) becomes the environment default and is
+# picked up by the trait renderer. See docs/learn/observability-alerts.md.
+#
+# This file is applied by tests/acceptance/12-alert-fires.sh AFTER
+# platform/samples/built/component.yaml (plain kubectl apply replaces the
+# spec, so the two files must be applied in this order within a run).
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: built
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+  workflow:
+    kind: ClusterWorkflow
+    name: dockerfile-builder
+    parameters:
+      repository:
+        url: "https://github.com/openchoreo/sample-workloads"
+        revision:
+          branch: main
+        appPath: "/service-go-greeter"
+      docker:
+        context: "/service-go-greeter"
+        filePath: "/service-go-greeter/Dockerfile"
+  traits:
+    - name: observability-alert-rule
+      kind: ClusterTrait
+      instanceName: built-greeted-log-alert
+      parameters:
+        description: "Alert when built logs a greeting"
+        severity: "critical"
+        source:
+          type: "log"
+          query: "greeted"
+        condition:
+          window: "5m"
+          interval: "1m"
+          operator: "gte"
+          threshold: 1

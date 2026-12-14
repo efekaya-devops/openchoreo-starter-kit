@@ -1,0 +1,36 @@
+# a Component that runs the image built by the WorkflowRun in platform/buildpacks-workflowrun.yaml.
+#
+# The ClusterComponentType name is <workloadType>/<name>, hence
+# "deployment/service" (kubectl explain component.spec confirms
+# spec.componentType.{kind,name} only; there is no bare "service" type).
+# autoDeploy plus the workflow make the platform build the image and then
+# deploy it to development by itself (ComponentRelease -> RenderedRelease
+# -> ReleaseBinding built-development).
+#
+# The build is dockerfile-builder, not paketo-buildpacks-builder: the
+# latter's buildpack detector panics on this arm64 cluster
+# ("could not parse '0.7' as version"). See docs/learn/workflow-runs.md.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: built
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+  workflow:
+    kind: ClusterWorkflow
+    name: dockerfile-builder
+    parameters:
+      repository:
+        url: "https://github.com/openchoreo/sample-workloads"
+        revision:
+          branch: main
+        appPath: "/service-go-greeter"
+      docker:
+        context: "/service-go-greeter"
+        filePath: "/service-go-greeter/Dockerfile"

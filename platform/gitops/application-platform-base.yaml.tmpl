@@ -1,0 +1,19 @@
+# Argo CD Application for platform/base. A .tmpl because the Application CRD
+# only exists after `make gitops`, and `make check` dry-runs every *.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-base
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea-http.gitops.svc:3000/platform/gitops.git
+    targetRevision: main
+    path: platform/base
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false

@@ -1,0 +1,186 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ComponentType
+metadata:
+  name: cronjob
+  namespace: default
+  annotations:
+    openchoreo.dev/display-name: "Golden path: Cronjob"
+    openchoreo.dev/description: Golden path for a job that runs to completion on a schedule
+spec:
+  workloadType: cronjob
+  allowedWorkflows:
+    - kind: ClusterWorkflow
+      name: dockerfile-builder
+  environmentConfigs:
+    openAPIV3Schema:
+      type: object
+      $defs:
+        Requests:
+          type: object
+          default: {}
+          properties:
+            cpu: {type: string, default: "50m"}
+            memory: {type: string, default: "64Mi"}
+        Limits:
+          type: object
+          default: {}
+          properties:
+            cpu: {type: string, default: "250m"}
+            memory: {type: string, default: "256Mi"}
+        ResourceRequirements:
+          type: object
+          default: {}
+          properties:
+            requests: {$ref: "#/$defs/Requests"}
+            limits: {$ref: "#/$defs/Limits"}
+      properties:
+        imagePullPolicy:
+          type: string
+          default: IfNotPresent
+          enum: [Always, IfNotPresent, Never]
+        resources:
+          $ref: "#/$defs/ResourceRequirements"
+        schedule:
+          type: string
+          default: "0 3 * * *"
+  parameters:
+    openAPIV3Schema:
+      type: object
+      properties:
+        activeDeadlineSeconds: {type: integer, default: 600}
+        backoffLimit: {type: integer, default: 2}
+        concurrencyPolicy: {type: string, default: Forbid}
+        failedJobsHistoryLimit: {type: integer, default: 1}
+        restartPolicy: {type: string, default: OnFailure}
+        successfulJobsHistoryLimit: {type: integer, default: 3}
+        timeZone: {type: string}
+  resources:
+  - id: cronjob
+    targetPlane: dataplane
+    template:
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        labels: ${metadata.labels}
+        name: ${metadata.name}
+        namespace: ${metadata.namespace}
+      spec:
+        concurrencyPolicy: ${parameters.concurrencyPolicy}
+        failedJobsHistoryLimit: ${parameters.failedJobsHistoryLimit}
+        jobTemplate:
+          metadata:
+            labels: ${metadata.labels}
+          spec:
+            activeDeadlineSeconds: ${parameters.activeDeadlineSeconds}
+            backoffLimit: ${parameters.backoffLimit}
+            template:
+              metadata:
+                labels: ${metadata.podSelectors}
+              spec:
+                automountServiceAccountToken: false
+                securityContext:
+                  runAsNonRoot: true
+                  seccompProfile: {type: RuntimeDefault}
+                containers:
+                  - args: |
+                      ${has(workload.container.args) ? workload.container.args : oc_omit()}
+                    command: |
+                      ${has(workload.container.command) ? workload.container.command : oc_omit()}
+                    env: ${dependencies.toContainerEnvs()}
+                    envFrom: ${configurations.toContainerEnvFrom()}
+                    image: ${workload.container.image}
+                    imagePullPolicy: ${environmentConfigs.imagePullPolicy}
+                    name: main
+                    resources:
+                      limits:
+                        cpu: ${environmentConfigs.resources.limits.cpu}
+                        memory: ${environmentConfigs.resources.limits.memory}
+                      requests:
+                        cpu: ${environmentConfigs.resources.requests.cpu}
+                        memory: ${environmentConfigs.resources.requests.memory}
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities: {drop: [ALL]}
+                    volumeMounts: '${configurations.toContainerVolumeMounts() + dependencies.toContainerVolumeMounts() + [dyn({"name": "tmp", "mountPath": "/tmp"})]}'
+                restartPolicy: ${parameters.restartPolicy}
+                volumes: '${configurations.toVolumes() + dependencies.toVolumes() + [dyn({"name": "tmp", "emptyDir": {}})]}'
+        schedule: ${environmentConfigs.schedule}
+        successfulJobsHistoryLimit: ${parameters.successfulJobsHistoryLimit}
+        timeZone: |
+          ${has(parameters.timeZone) ? parameters.timeZone : oc_omit()}
+  - forEach: ${configurations.toConfigEnvsByContainer()}
+    id: env-config
+    targetPlane: dataplane
+    template:
+      apiVersion: v1
+      data: |
+        ${envConfig.envs.transformMapEntry(index, env, {env.name: env.value})}
+      kind: ConfigMap
+      metadata:
+        name: ${envConfig.resourceName}
+        namespace: ${metadata.namespace}
+    var: envConfig
+  - forEach: ${configurations.toConfigFileList()}
+    id: file-config
+    targetPlane: dataplane
+    template:
+      apiVersion: v1
+      data:
+        ${config.name}: |
+          ${config.value}
+      kind: ConfigMap
+      metadata:
+        name: ${config.resourceName}
+        namespace: ${metadata.namespace}
+    var: config
+  - forEach: ${configurations.toSecretEnvsByContainer()}
+    id: secret-env-external
+    targetPlane: dataplane
+    template:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      metadata:
+        name: ${secretEnv.resourceName}
+        namespace: ${metadata.namespace}
+      spec:
+        data: |
+          ${secretEnv.envs.map(secret, {
+            "secretKey": secret.name,
+            "remoteRef": {
+              "key": secret.remoteRef.key,
+              ?"property": secret.remoteRef.?property
+            }
+          })}
+        refreshInterval: 15s
+        secretStoreRef:
+          kind: ClusterSecretStore
+          name: ${dataplane.secretStore}
+        target:
+          creationPolicy: Owner
+          name: ${secretEnv.resourceName}
+    var: secretEnv
+  - forEach: ${configurations.toSecretFileList()}
+    id: secret-file-external
+    targetPlane: dataplane
+    template:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      metadata:
+        name: ${file.resourceName}
+        namespace: ${metadata.namespace}
+      spec:
+        data:
+          - remoteRef:
+              key: ${file.remoteRef.key}
+              property: |
+                ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
+            secretKey: ${file.name}
+        refreshInterval: 15s
+        secretStoreRef:
+          kind: ClusterSecretStore
+          name: ${dataplane.secretStore}
+        target:
+          creationPolicy: Owner
+          name: ${file.resourceName}
+    var: file

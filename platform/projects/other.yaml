@@ -1,0 +1,33 @@
+# Second Project "other": its own cell, i.e. its own data-plane namespace
+# per environment. The ProjectReleaseBinding creates the development namespace;
+# apply Components of this project only after it is Ready (docs/learn/cells.md).
+apiVersion: openchoreo.dev/v1alpha1
+kind: Project
+metadata:
+  name: other
+  namespace: default
+spec:
+  deploymentPipelineRef:
+    kind: DeploymentPipeline
+    name: default
+  type:
+    kind: ClusterProjectType
+    name: default
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: ProjectReleaseBinding
+metadata:
+  name: other-development
+  namespace: default
+  labels:
+    openchoreo.dev/project: other
+    openchoreo.dev/environment: development
+spec:
+  owner:
+    projectName: other
+  environment: development
+  environmentConfigs:
+    namespaceLabels:
+      pod-security.kubernetes.io/enforce: baseline
+      pod-security.kubernetes.io/warn: restricted
+      pod-security.kubernetes.io/audit: restricted

@@ -1,0 +1,17 @@
+# Managed Postgres requested by name. The type, a
+# ClusterResourceType, owns the StatefulSet, Service and credentials; this
+# Resource only names the project and the database. One ResourceReleaseBinding
+# per environment decides where it runs.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Resource
+metadata:
+  name: dbdemo-postgres
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  type:
+    kind: ClusterResourceType
+    name: postgres
+  parameters:
+    database: appdb

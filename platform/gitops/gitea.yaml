@@ -1,0 +1,81 @@
+# In-cluster Git server for the GitOps repo. One replica, sqlite, no SSH.
+# Admin password lives in Secret gitea-admin, created by scripts/install/gitops.sh.
+# See docs/learn/gitops-argocd.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitops
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitea-data
+  namespace: gitops
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea
+  namespace: gitops
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: gitea
+  template:
+    metadata:
+      labels:
+        app: gitea
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: gitea
+          image: gitea/gitea:28.3.0-rootless
+          env:
+            # app.ini on the PVC so the generated secret key survives a restart.
+            - {name: GITEA_APP_INI, value: /var/lib/gitea/conf/app.ini}
+            - {name: GITEA__database__DB_TYPE, value: sqlite3}
+            - {name: GITEA__security__INSTALL_LOCK, value: "true"}
+            - {name: GITEA__server__ROOT_URL, value: "http://gitea-http.gitops.svc:3000/"}
+            - {name: GITEA__server__DISABLE_SSH, value: "true"}
+            - {name: GITEA__service__DISABLE_REGISTRATION, value: "true"}
+            - {name: GITEA__actions__ENABLED, value: "false"}
+            - {name: GITEA__cache__ADAPTER, value: memory}
+            - {name: GITEA__session__PROVIDER, value: memory}
+            - {name: GITEA__indexer__ISSUE_INDEXER_TYPE, value: db}
+            - {name: GITEA__indexer__REPO_INDEXER_ENABLED, value: "false"}
+            - {name: GITEA__log__LEVEL, value: Warn}
+          ports:
+            - {name: http, containerPort: 3000}
+          readinessProbe:
+            httpGet: {path: /api/healthz, port: http}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 768Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/gitea}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: gitea-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitea-http
+  namespace: gitops
+spec:
+  selector:
+    app: gitea
+  ports:
+    - {name: http, port: 3000, targetPort: http}

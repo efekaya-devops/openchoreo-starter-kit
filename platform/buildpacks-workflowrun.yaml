@@ -1,0 +1,58 @@
+# trigger an image build on OpenRiti via a WorkflowRun.
+#
+# The obvious choice would be paketo-buildpacks-builder, but on this arm64 k3d
+# cluster it fails in the buildpack detector ("could not parse '0.7' as
+# version"); the working ClusterWorkflow here is dockerfile-builder.
+# See docs/learn/workflow-runs.md.
+#
+# The Component (autoDeploy + workflow) makes the platform deploy the built
+# image itself; the WorkflowRun triggers the build against the public
+# sample repository. WorkflowRun names must be unique: this file is applied
+# as-is by tests/acceptance/07-build-buildpacks.sh, which deletes a previous
+# run of the same name before re-applying.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: built
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+  workflow:
+    kind: ClusterWorkflow
+    name: dockerfile-builder
+    parameters:
+      repository:
+        url: "https://github.com/openchoreo/sample-workloads"
+        revision:
+          branch: main
+        appPath: "/service-go-greeter"
+      docker:
+        context: "/service-go-greeter"
+        filePath: "/service-go-greeter/Dockerfile"
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: WorkflowRun
+metadata:
+  name: built-build-01
+  namespace: default
+  labels:
+    openchoreo.dev/project: default
+    openchoreo.dev/component: built
+spec:
+  workflow:
+    kind: ClusterWorkflow
+    name: dockerfile-builder
+    parameters:
+      repository:
+        url: "https://github.com/openchoreo/sample-workloads"
+        revision:
+          branch: main
+        appPath: "/service-go-greeter"
+      docker:
+        context: "/service-go-greeter"
+        filePath: "/service-go-greeter/Dockerfile"

@@ -1,0 +1,18 @@
+# Promotion of the hello Component to staging.
+# Template: __RELEASE_NAME__ is replaced at apply time with .spec.releaseName
+# of the hello-development ReleaseBinding (e.g. hello-86bdf56c48), so the
+# staging binding always pins the same ComponentRelease as development.
+# The platform controller then creates the staging RenderedRelease and
+# HTTPRoute by itself; nothing else is applied by hand.
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: hello-staging
+  namespace: default
+spec:
+  owner:
+    componentName: hello
+    projectName: default
+  environment: staging
+  releaseName: __RELEASE_NAME__
+  state: Active

@@ -1,0 +1,54 @@
+# The three default Environments (development, staging, production), exported
+# from the running cluster and cleaned. Only production carries isProduction.
+# Production runs on the second data plane `prod`; on an
+# existing single-cluster install, scripts/move-production-env.sh re-creates
+# the Environment. Fresh installs: make up, make up-prod, make platform.
+# See docs/learn/platform-manifests.md and docs/learn/multi-cluster-promotion.md.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Environment
+metadata:
+  name: development
+  namespace: default
+  labels:
+    openchoreo.dev/name: development
+  annotations:
+    openchoreo.dev/description: Development
+    openchoreo.dev/display-name: Development
+spec:
+  dataPlaneRef:
+    kind: ClusterDataPlane
+    name: default
+  gateway: {}
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Environment
+metadata:
+  name: staging
+  namespace: default
+  labels:
+    openchoreo.dev/name: staging
+  annotations:
+    openchoreo.dev/description: Staging
+    openchoreo.dev/display-name: Staging
+spec:
+  dataPlaneRef:
+    kind: ClusterDataPlane
+    name: default
+  gateway: {}
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Environment
+metadata:
+  name: production
+  namespace: default
+  labels:
+    openchoreo.dev/name: production
+  annotations:
+    openchoreo.dev/description: Production
+    openchoreo.dev/display-name: Production
+spec:
+  dataPlaneRef:
+    kind: ClusterDataPlane
+    name: prod
+  gateway: {}
+  isProduction: true

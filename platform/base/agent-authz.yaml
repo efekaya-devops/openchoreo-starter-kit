@@ -1,0 +1,33 @@
+# Read-only identity for an AI agent on the MCP server: Thunder client
+# mcp-e2e-subject-client may view, nothing else. See docs/learn/agent-authz.md.
+apiVersion: openchoreo.dev/v1alpha1
+kind: AuthzRole
+metadata:
+  name: agent-reader
+  namespace: default
+spec:
+  description: Read-only role for AI agents on the MCP server
+  actions:
+    - namespace:view
+    - project:view
+    - component:view
+    - workload:view
+    - environment:view
+    - deploymentpipeline:view
+    - componentrelease:view
+    - releasebinding:view
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: AuthzRoleBinding
+metadata:
+  name: agent-reader-binding
+  namespace: default
+spec:
+  effect: allow
+  entitlement:
+    claim: client_id
+    value: mcp-e2e-subject-client
+  roleMappings:
+    - roleRef:
+        kind: AuthzRole
+        name: agent-reader

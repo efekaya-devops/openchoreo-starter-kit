@@ -1,0 +1,34 @@
+# a worker that calls `hello` through workload dependencies.
+# The platform resolves hello's in-cluster address and injects it as HELLO_URL.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: caller
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/worker
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata:
+  name: caller-workload
+  namespace: default
+spec:
+  owner:
+    componentName: caller
+    projectName: default
+  container:
+    image: "ghcr.io/openchoreo/samples/greeter-service:latest"
+    command: [sleep, "3600"]
+  dependencies:
+    endpoints:
+      - component: hello
+        name: http
+        visibility: project
+        envBindings:
+          address: HELLO_URL

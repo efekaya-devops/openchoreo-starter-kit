@@ -1,0 +1,16 @@
+# Sample Component. The ClusterComponentType name is
+# <workloadType>/<name>, hence "deployment/service" (not plain "service").
+# autoDeploy makes the platform create a ComponentRelease, a RenderedRelease
+# and the development ReleaseBinding (hello-development) by itself.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: hello
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service

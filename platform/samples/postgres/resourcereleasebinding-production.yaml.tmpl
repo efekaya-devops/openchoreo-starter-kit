@@ -1,0 +1,18 @@
+# Pins a ResourceRelease of dbdemo-postgres to production.
+# __RESOURCE_RELEASE__ is replaced at apply time with
+# .status.latestRelease.name of the Resource. persistenceEnabled backs the
+# data with a PVC (default is emptyDir). retainPolicy: Retain.
+apiVersion: openchoreo.dev/v1alpha1
+kind: ResourceReleaseBinding
+metadata:
+  name: dbdemo-postgres-production
+  namespace: default
+spec:
+  owner:
+    projectName: default
+    resourceName: dbdemo-postgres
+  environment: production
+  retainPolicy: Retain
+  resourceTypeEnvironmentConfigs:
+    persistenceEnabled: true
+  resourceRelease: __RESOURCE_RELEASE__

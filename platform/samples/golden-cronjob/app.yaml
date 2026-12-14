@@ -1,0 +1,16 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata: {name: gp-cron, namespace: default}
+spec:
+  owner: {projectName: default}
+  autoDeploy: true
+  componentType: {kind: ComponentType, name: cronjob/cronjob}
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata: {name: gp-cron-workload, namespace: default}
+spec:
+  owner: {componentName: gp-cron, projectName: default}
+  container:
+    image: "ghcr.io/openchoreo/samples/greeter-service:latest"  # non-root uid 10014, golden path sets runAsNonRoot
+    command: [sh, -c, "echo golden-path"]

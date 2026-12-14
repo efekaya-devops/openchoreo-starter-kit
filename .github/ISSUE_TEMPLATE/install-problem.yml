@@ -1,0 +1,36 @@
+name: Install problem
+description: A make step or acceptance test failed.
+body:
+  - type: input
+    id: os
+    attributes:
+      label: OS and arch
+      placeholder: macOS 15 arm64
+    validations:
+      required: true
+  - type: input
+    id: memory
+    attributes:
+      label: Docker or Colima memory
+  - type: textarea
+    id: versions
+    attributes:
+      label: k3d, kubectl and helm versions
+      render: shell
+  - type: input
+    id: step
+    attributes:
+      label: Which make step failed
+      placeholder: make up
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `make check`
+      render: shell
+  - type: textarea
+    id: test
+    attributes:
+      label: Output of the failing test
+      render: shell

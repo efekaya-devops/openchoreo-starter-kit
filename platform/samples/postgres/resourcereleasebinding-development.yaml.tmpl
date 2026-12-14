@@ -1,0 +1,16 @@
+# Pins a ResourceRelease of dbdemo-postgres to development.
+# __RESOURCE_RELEASE__ is replaced at apply time with
+# .status.latestRelease.name of the Resource. Without the pin the binding
+# stays pending: the controller never creates or edits bindings itself.
+apiVersion: openchoreo.dev/v1alpha1
+kind: ResourceReleaseBinding
+metadata:
+  name: dbdemo-postgres-development
+  namespace: default
+spec:
+  owner:
+    projectName: default
+    resourceName: dbdemo-postgres
+  environment: development
+  retainPolicy: Delete
+  resourceRelease: __RESOURCE_RELEASE__

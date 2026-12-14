@@ -1,0 +1,18 @@
+# Pins a ResourceRelease of dbdemo-postgres to staging.
+# __RESOURCE_RELEASE__ is replaced at apply time with
+# .status.latestRelease.name of the Resource. persistenceEnabled backs the
+# data with a PVC (default is emptyDir). retainPolicy: Delete.
+apiVersion: openchoreo.dev/v1alpha1
+kind: ResourceReleaseBinding
+metadata:
+  name: dbdemo-postgres-staging
+  namespace: default
+spec:
+  owner:
+    projectName: default
+    resourceName: dbdemo-postgres
+  environment: staging
+  retainPolicy: Delete
+  resourceTypeEnvironmentConfigs:
+    persistenceEnabled: true
+  resourceRelease: __RESOURCE_RELEASE__

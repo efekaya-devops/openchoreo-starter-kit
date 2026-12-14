@@ -1,0 +1,16 @@
+# Promotion of the dbdemo Component to staging.
+# __RELEASE_NAME__ is replaced at apply time with .spec.releaseName of the
+# dbdemo-development ReleaseBinding. It stays pending until the matching
+# ResourceReleaseBinding of this environment is Ready.
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: dbdemo-staging
+  namespace: default
+spec:
+  owner:
+    componentName: dbdemo
+    projectName: default
+  environment: staging
+  releaseName: __RELEASE_NAME__
+  state: Active

@@ -1,0 +1,21 @@
+# Runtime contract for the hello Component: container image + endpoint.
+# Same image/command/args as the upstream go-greeter sample; port 9090 is
+# served externally via the platform gateway (see docs/learn/component-workload.md).
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata:
+  name: hello-workload
+  namespace: default
+spec:
+  owner:
+    componentName: hello
+    projectName: default
+  endpoints:
+    http:
+      type: HTTP
+      port: 9090
+      visibility: [external]
+  container:
+    image: "ghcr.io/openchoreo/samples/greeter-service:latest"
+    command: [./go-greeter]
+    args: [--port, "9090"]

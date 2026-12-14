@@ -1,0 +1,17 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata: {name: gp-worker, namespace: default}
+spec:
+  owner: {projectName: default}
+  autoDeploy: true
+  componentType: {kind: ComponentType, name: deployment/worker}
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata: {name: gp-worker-workload, namespace: default}
+spec:
+  owner: {componentName: gp-worker, projectName: default}
+  container:
+    image: "ghcr.io/openchoreo/samples/greeter-service:latest"
+    command: [./go-greeter]
+    args: [--port, "9090"]

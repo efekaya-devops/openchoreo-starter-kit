@@ -1,0 +1,37 @@
+# Consumer of dbdemo-postgres. A worker that only sleeps; the
+# platform injects the five DB_* variables from the Resource outputs.
+# Image postgres:16-alpine carries psql, so the test can run SELECT 1 here.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: dbdemo
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/worker
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata:
+  name: dbdemo-workload
+  namespace: default
+spec:
+  owner:
+    componentName: dbdemo
+    projectName: default
+  container:
+    image: "postgres:16-alpine"
+    command: [sleep, "3600"]
+  dependencies:
+    resources:
+      - ref: dbdemo-postgres
+        envBindings:
+          host: DB_HOST
+          port: DB_PORT
+          username: DB_USER
+          password: DB_PASSWORD
+          database: DB_NAME

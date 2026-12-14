@@ -1,0 +1,15 @@
+# Exposes the control-plane cluster-gateway to other clusters.
+# Dns names repeat the two existing entries: Helm replaces lists.
+clusterGateway:
+  tlsRoute:
+    enabled: true
+    hosts:
+      - host: cluster-gateway.openchoreo.localhost
+        paths:
+          - path: /
+            pathType: Prefix
+  tls:
+    dnsNames:
+      - cluster-gateway.openchoreo-control-plane.svc
+      - cluster-gateway.openchoreo-control-plane.svc.cluster.local
+      - cluster-gateway.openchoreo.localhost

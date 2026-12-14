@@ -1,0 +1,32 @@
+# Greeter whose only endpoint has visibility [namespace] (docs/learn/endpoints.md).
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: vis-namespace
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata:
+  name: vis-namespace-workload
+  namespace: default
+spec:
+  owner:
+    componentName: vis-namespace
+    projectName: default
+  endpoints:
+    http:
+      type: HTTP
+      port: 9090
+      visibility: [namespace]
+  container:
+    image: "ghcr.io/openchoreo/samples/greeter-service:latest"
+    command: [./go-greeter]
+    args: [--port, "9090"]

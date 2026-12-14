@@ -1,0 +1,259 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ComponentType
+metadata:
+  name: web-frontend
+  namespace: default
+  annotations:
+    openchoreo.dev/display-name: "Golden path: Web frontend"
+    openchoreo.dev/description: Golden path for a web frontend that serves an external HTTP endpoint
+spec:
+  workloadType: deployment
+  allowedWorkflows:
+    - kind: ClusterWorkflow
+      name: dockerfile-builder
+  allowedTraits:
+    - kind: ClusterTrait
+      name: observability-alert-rule
+  environmentConfigs:
+    openAPIV3Schema:
+      type: object
+      $defs:
+        Requests:
+          type: object
+          default: {}
+          properties:
+            cpu: {type: string, default: "50m"}
+            memory: {type: string, default: "64Mi"}
+        Limits:
+          type: object
+          default: {}
+          properties:
+            cpu: {type: string, default: "200m"}
+            memory: {type: string, default: "256Mi"}
+        ResourceRequirements:
+          type: object
+          default: {}
+          properties:
+            requests: {$ref: "#/$defs/Requests"}
+            limits: {$ref: "#/$defs/Limits"}
+      properties:
+        imagePullPolicy:
+          type: string
+          default: IfNotPresent
+          enum: [Always, IfNotPresent, Never]
+        replicas:
+          type: integer
+          default: 1
+          minimum: 0
+        resources:
+          $ref: "#/$defs/ResourceRequirements"
+  parameters:
+    openAPIV3Schema:
+      type: object
+      properties:
+        health:
+          type: object
+          default: {}
+          properties:
+            path: {type: string, default: /}
+            port: {type: integer, default: 8080, minimum: 1, maximum: 65535}
+  traits:
+    - kind: ClusterTrait
+      name: health-probes
+      instanceName: probes
+      parameters:
+        readiness:
+          enabled: true
+          handler:
+            httpGet:
+              path: ${parameters.health.path}
+              port: ${parameters.health.port}
+        liveness:
+          enabled: false
+        startup:
+          enabled: false
+      environmentConfigs:
+        enabled: true
+  resources:
+  - id: deployment
+    targetPlane: dataplane
+    template:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        labels: ${metadata.labels}
+        name: ${metadata.name}
+        namespace: ${metadata.namespace}
+      spec:
+        replicas: ${environmentConfigs.replicas}
+        selector:
+          matchLabels: ${metadata.podSelectors}
+        template:
+          metadata:
+            labels: ${metadata.podSelectors}
+          spec:
+            automountServiceAccountToken: false
+            securityContext:
+              runAsNonRoot: true
+              seccompProfile: {type: RuntimeDefault}
+            containers:
+              - args: |
+                  ${has(workload.container.args) ? workload.container.args : oc_omit()}
+                command: |
+                  ${has(workload.container.command) ? workload.container.command : oc_omit()}
+                env: ${dependencies.toContainerEnvs()}
+                envFrom: ${configurations.toContainerEnvFrom()}
+                image: ${workload.container.image}
+                imagePullPolicy: ${environmentConfigs.imagePullPolicy}
+                name: main
+                resources:
+                  limits:
+                    cpu: ${environmentConfigs.resources.limits.cpu}
+                    memory: ${environmentConfigs.resources.limits.memory}
+                  requests:
+                    cpu: ${environmentConfigs.resources.requests.cpu}
+                    memory: ${environmentConfigs.resources.requests.memory}
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities: {drop: [ALL]}
+                volumeMounts: '${configurations.toContainerVolumeMounts() + dependencies.toContainerVolumeMounts() + [dyn({"name": "tmp", "mountPath": "/tmp"})]}'
+            volumes: '${configurations.toVolumes() + dependencies.toVolumes() + [dyn({"name": "tmp", "emptyDir": {}})]}'
+  - id: service
+    includeWhen: ${size(workload.endpoints) > 0}
+    targetPlane: dataplane
+    template:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        labels: ${metadata.labels}
+        name: ${metadata.componentName}
+        namespace: ${metadata.namespace}
+      spec:
+        ports: ${workload.toServicePorts()}
+        selector: ${metadata.podSelectors}
+        type: ClusterIP
+  - forEach: ${workload.endpoints.transformMap(name, ep, "external" in ep.visibility && ep.type in ["HTTP", "GraphQL", "Websocket"], ep)}
+    id: httproute-external
+    targetPlane: dataplane
+    template:
+      apiVersion: gateway.networking.k8s.io/v1
+      kind: HTTPRoute
+      metadata:
+        labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "external"})}'
+        name: ${oc_generate_name(metadata.componentName, endpoint.key)}
+        namespace: ${metadata.namespace}
+      spec:
+        hostnames: |
+          ${[gateway.ingress.external.?http, gateway.ingress.external.?https]
+            .filter(g, g.hasValue()).map(g, g.value().host).distinct()
+            .map(h, oc_dns_label(endpoint.key, metadata.componentName, metadata.environmentName, metadata.componentNamespace) + "." + h)}
+        parentRefs:
+          - name: ${gateway.ingress.external.name}
+            namespace: ${gateway.ingress.external.namespace}
+        rules:
+          - backendRefs:
+              - name: ${metadata.componentName}
+                port: ${endpoint.value.port}
+    var: endpoint
+  - forEach: ${workload.endpoints.transformMap(name, ep, "internal" in ep.visibility && ep.type in ["HTTP", "GraphQL", "Websocket"], ep)}
+    id: httproute-internal
+    targetPlane: dataplane
+    template:
+      apiVersion: gateway.networking.k8s.io/v1
+      kind: HTTPRoute
+      metadata:
+        labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "internal"})}'
+        name: ${oc_generate_name(metadata.componentName, endpoint.key, "internal")}
+        namespace: ${metadata.namespace}
+      spec:
+        hostnames: |
+          ${[gateway.ingress.internal.?http, gateway.ingress.internal.?https]
+            .filter(g, g.hasValue()).map(g, g.value().host).distinct()
+            .map(h, oc_dns_label(endpoint.key, metadata.componentName, metadata.environmentName, metadata.componentNamespace) + "." + h)}
+        parentRefs:
+          - name: ${gateway.ingress.internal.name}
+            namespace: ${gateway.ingress.internal.namespace}
+        rules:
+          - backendRefs:
+              - name: ${metadata.componentName}
+                port: ${endpoint.value.port}
+    var: endpoint
+  - forEach: ${configurations.toConfigEnvsByContainer()}
+    id: env-config
+    targetPlane: dataplane
+    template:
+      apiVersion: v1
+      data: |
+        ${envConfig.envs.transformMapEntry(index, env, {env.name: env.value})}
+      kind: ConfigMap
+      metadata:
+        name: ${envConfig.resourceName}
+        namespace: ${metadata.namespace}
+    var: envConfig
+  - forEach: ${configurations.toConfigFileList()}
+    id: file-config
+    targetPlane: dataplane
+    template:
+      apiVersion: v1
+      data:
+        ${config.name}: |
+          ${config.value}
+      kind: ConfigMap
+      metadata:
+        name: ${config.resourceName}
+        namespace: ${metadata.namespace}
+    var: config
+  - forEach: ${configurations.toSecretEnvsByContainer()}
+    id: secret-env-external
+    targetPlane: dataplane
+    template:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      metadata:
+        name: ${secretEnv.resourceName}
+        namespace: ${metadata.namespace}
+      spec:
+        data: |
+          ${secretEnv.envs.map(secret, {
+            "secretKey": secret.name,
+            "remoteRef": {
+              "key": secret.remoteRef.key,
+              ?"property": secret.remoteRef.?property
+            }
+          })}
+        refreshInterval: 15s
+        secretStoreRef:
+          kind: ClusterSecretStore
+          name: ${dataplane.secretStore}
+        target:
+          creationPolicy: Owner
+          name: ${secretEnv.resourceName}
+    var: secretEnv
+  - forEach: ${configurations.toSecretFileList()}
+    id: secret-file-external
+    targetPlane: dataplane
+    template:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      metadata:
+        name: ${file.resourceName}
+        namespace: ${metadata.namespace}
+      spec:
+        data:
+          - remoteRef:
+              key: ${file.remoteRef.key}
+              property: |
+                ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
+            secretKey: ${file.name}
+        refreshInterval: 15s
+        secretStoreRef:
+          kind: ClusterSecretStore
+          name: ${dataplane.secretStore}
+        target:
+          creationPolicy: Owner
+          name: ${file.resourceName}
+    var: file
+  validations:
+    - message: Web-frontend components must expose an external HTTP endpoint.
+      rule: ${workload.endpoints.exists(name, ep, ep.type == 'HTTP' && "external" in ep.visibility)}

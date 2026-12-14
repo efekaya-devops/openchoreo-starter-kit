@@ -1,0 +1,21 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata: {name: gp-web, namespace: default}
+spec:
+  owner: {projectName: default}
+  autoDeploy: true
+  componentType: {kind: ComponentType, name: deployment/web-frontend}
+  parameters:
+    health: {path: /greeter/greet, port: 9090}
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata: {name: gp-web-workload, namespace: default}
+spec:
+  owner: {componentName: gp-web, projectName: default}
+  endpoints:
+    http: {type: HTTP, port: 9090, visibility: [external]}
+  container:
+    image: "ghcr.io/openchoreo/samples/greeter-service:latest"
+    command: [./go-greeter]
+    args: [--port, "9090"]

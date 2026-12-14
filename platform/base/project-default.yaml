@@ -1,0 +1,77 @@
+# Default Project (OpenRiti), exported from the running cluster and cleaned
+# (no status/resourceVersion/managedFields). See docs/learn/platform-manifests.md.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Project
+metadata:
+  name: default
+  namespace: default
+  labels:
+    openchoreo.dev/name: default
+  annotations:
+    openchoreo.dev/description: Your first project to get started
+    openchoreo.dev/display-name: Default Project
+spec:
+  deploymentPipelineRef:
+    kind: DeploymentPipeline
+    name: default
+  type:
+    kind: ClusterProjectType
+    name: default
+
+# Bindings of the default Project (created by the install, now owned here).
+# environmentConfigs.namespaceLabels sets Pod Security Admission on the cell
+# namespace (docs/learn/security-baseline.md).
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: ProjectReleaseBinding
+metadata:
+  name: default-development
+  namespace: default
+  labels:
+    openchoreo.dev/project: default
+    openchoreo.dev/environment: development
+spec:
+  owner:
+    projectName: default
+  environment: development
+  environmentConfigs:
+    namespaceLabels:
+      pod-security.kubernetes.io/enforce: baseline
+      pod-security.kubernetes.io/warn: restricted
+      pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: ProjectReleaseBinding
+metadata:
+  name: default-staging
+  namespace: default
+  labels:
+    openchoreo.dev/project: default
+    openchoreo.dev/environment: staging
+spec:
+  owner:
+    projectName: default
+  environment: staging
+  environmentConfigs:
+    namespaceLabels:
+      pod-security.kubernetes.io/enforce: baseline
+      pod-security.kubernetes.io/warn: restricted
+      pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: openchoreo.dev/v1alpha1
+kind: ProjectReleaseBinding
+metadata:
+  name: default-production
+  namespace: default
+  labels:
+    openchoreo.dev/project: default
+    openchoreo.dev/environment: production
+spec:
+  owner:
+    projectName: default
+  environment: production
+  environmentConfigs:
+    namespaceLabels:
+      pod-security.kubernetes.io/enforce: baseline
+      pod-security.kubernetes.io/warn: restricted
+      pod-security.kubernetes.io/audit: restricted
