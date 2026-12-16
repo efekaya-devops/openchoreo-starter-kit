@@ -26,9 +26,9 @@ if ! kubectl get ns argocd >/dev/null 2>&1; then
 fi
 
 FILE=platform/base/environments.yaml
-KEY=app-platform.dev/gitops-test
+KEY=starter-kit.example/gitops-test
 status() { kubectl -n argocd get app platform-base -o jsonpath='{.status.sync.status}/{.status.health.status}'; }
-live() { kubectl get environment development -n default -o jsonpath="{.metadata.annotations.app-platform\.dev/gitops-test}"; }
+live() { kubectl get environment development -n default -o jsonpath="{.metadata.annotations.starter-kit\.example/gitops-test}"; }
 
 # a. Synced and Healthy.
 for _ in $(seq 30); do [ "$(status)" = Synced/Healthy ] && break; sleep 2; done

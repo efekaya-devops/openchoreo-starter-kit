@@ -81,7 +81,7 @@ Test 44 measured the commit-to-cluster delay at 18, 52, 28 and 37 s over four ru
 not timed exactly, still inside 180 s).
 
 Test 44 (`tests/acceptance/44-gitops-platform-sync.sh`): Application is
-Synced/Healthy; it adds annotation `app-platform.dev/gitops-test` to Environment
+Synced/Healthy; it adds annotation `starter-kit.example/gitops-test` to Environment
 `development` through the Gitea contents API; within 180 s it must appear on the
 cluster object; it commits the original file back and the annotation must
 disappear. An exit trap restores the file if the test fails midway. It skips when
@@ -90,7 +90,7 @@ the `argocd` namespace does not exist, like test 25 skips without a prod cluster
 ## `make platform` and Argo CD
 
 Measured: after Argo CD synced, `make platform` (server-side apply with
-`--force-conflicts`, manager `app-platform`) left the Application
+`--force-conflicts`, manager `starter-kit`) left the Application
 Synced/Healthy; both managers appear in `managedFields` of Environment
 `development`. They do not fight while Git and `platform/base/` hold the same
 content. Not tested: `make platform` while Gitea and the working tree differ;

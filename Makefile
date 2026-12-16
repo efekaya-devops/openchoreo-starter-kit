@@ -36,7 +36,7 @@ up-prod:
 # default DeploymentPipeline) via server-side apply. Idempotent: re-runs are
 # a no-op. Uses the cluster kubeconfig exported at the top of this file.
 platform:
-	@kubectl apply --server-side --force-conflicts --field-manager=app-platform -f platform/base/
+	@kubectl apply --server-side --force-conflicts --field-manager=starter-kit -f platform/base/
 
 # In-cluster Gitea and Argo CD; Application platform-base syncs platform/base from Gitea.
 # Idempotent. See docs/learn/gitops-argocd.md.

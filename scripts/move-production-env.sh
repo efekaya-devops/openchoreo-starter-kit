@@ -138,8 +138,8 @@ fi
 echo "ok: environment/production gone"
 
 # (c) Re-create from platform/base/ with the same flags as `make platform`.
-echo "applying platform/base/ (server-side, field-manager app-platform)..."
-kubectl apply --server-side --force-conflicts --field-manager=app-platform -f platform/base/
+echo "applying platform/base/ (server-side, field-manager starter-kit)..."
+kubectl apply --server-side --force-conflicts --field-manager=starter-kit -f platform/base/
 
 # (c2) Restore Project refs and remove the throwaway pipeline.
 if [ -n "$repoints" ]; then

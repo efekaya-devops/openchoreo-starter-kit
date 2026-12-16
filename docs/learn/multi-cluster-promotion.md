@@ -42,7 +42,7 @@ Three objects form a deletion chain, each guarded by a finalizer:
    from the old plane.
 
 After that: `kubectl apply --server-side --force-conflicts
---field-manager=app-platform -f platform/base/` re-creates the pipeline
+--field-manager=starter-kit -f platform/base/` re-creates the pipeline
 and the three Environments (production now on `prod`), and the script
 restores the Project refs and deletes the throwaway pipeline. Never patch
 a finalizer away; if a deletion hangs, the reason is in

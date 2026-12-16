@@ -30,7 +30,7 @@ CLIENT_SECRET=mcp-e2e-subject-secret
 for c in kubectl curl jq; do command -v "$c" >/dev/null || { echo "FAIL: $c required"; exit 1; }; done
 
 # a. Role + binding (same flags as `make platform`) and the hello sample.
-kubectl apply --server-side --force-conflicts --field-manager=app-platform -f platform/base/agent-authz.yaml >/dev/null
+kubectl apply --server-side --force-conflicts --field-manager=starter-kit -f platform/base/agent-authz.yaml >/dev/null
 kubectl apply -f platform/samples/hello/component.yaml -f platform/samples/hello/workload.yaml >/dev/null
 
 # b. Token for the agent (never written to disk).

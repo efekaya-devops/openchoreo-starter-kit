@@ -10,12 +10,12 @@ canonical GitOps gate: repo matches cluster → exit 0; anything else → non-ze
 
 ```sh
 kubectl diff --server-side --force-conflicts \
-  --field-manager=app-platform -f platform/base/
+  --field-manager=starter-kit -f platform/base/
 ```
 
 - Exit codes: **0 = no drift, 1 = drift, >1 = error**. The test treats any
   non-zero as failure, never an error as "no drift".
-- `--server-side --force-conflicts --field-manager=app-platform` mirror
+- `--server-side --force-conflicts --field-manager=starter-kit` mirror
   `make platform`. Without `--force-conflicts`, a field another manager owns
   gives `Error from server (Conflict)` and exit 2 instead of a diff.
 - Scope is `platform/base/` only, not all of `platform/`: samples
@@ -43,5 +43,5 @@ declares, the gate fails.
 ## Restoring after a proof
 
 `make platform` (server-side apply with `--force-conflicts`, field manager
-`app-platform`) puts the drifted value back. Verified: display-name returns
+`starter-kit`) puts the drifted value back. Verified: display-name returns
 to `Staging` and the diff returns 0.

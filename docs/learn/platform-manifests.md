@@ -44,13 +44,13 @@ kubectl get project,environment,deploymentpipeline -n default -o json \
 ## Applying: `make platform`
 
 ```sh
-kubectl apply --server-side --force-conflicts --field-manager=app-platform -f platform/base/
+kubectl apply --server-side --force-conflicts --field-manager=starter-kit -f platform/base/
 ```
 
 - `--server-side` + `--force-conflicts` because the objects were originally
   created by the installer with a different field manager; without these,
   apply would fail with an ownership conflict.
-- `--field-manager=app-platform` gives this repo a stable ownership name
+- `--field-manager=starter-kit` gives this repo a stable ownership name
   (reused by the drift test); a second run is a no-op, so `make up && make platform`
   is idempotent.
 

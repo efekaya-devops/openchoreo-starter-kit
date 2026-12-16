@@ -33,7 +33,7 @@ command -v kubectl >/dev/null || { echo "FAIL: kubectl required"; exit 1; }
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/k3d-openchoreo.yaml}"
 
 output=$(kubectl diff --server-side --force-conflicts \
-  --field-manager=app-platform \
+  --field-manager=starter-kit \
   -f platform/base/ 2>&1)
 rc=$?
 
