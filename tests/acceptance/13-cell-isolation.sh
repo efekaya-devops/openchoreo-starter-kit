@@ -6,6 +6,7 @@
 # Idempotent: kubectl apply only. Project "other" and other-svc stay running
 # (the endpoint-visibility test reuses them). See docs/learn/cells.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.

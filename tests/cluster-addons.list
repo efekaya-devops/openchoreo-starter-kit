@@ -1,0 +1,11 @@
+# Add-on tests for scripts/cluster/smoke.sh --addons. Format: <file> <addon>[,<addon>].
+# A test runs only when the .cluster/<context>.env says every listed add-on is installed
+# (WITH_BUILD=true for build, WITH_OBSERVABILITY=true for observability).
+# 07 and 08 expect built images from $REGISTRY_HOST (tests/lib/env.sh); set it in the env file.
+07-build-buildpacks.sh build
+08-deploy-built-image.sh build
+# 11 and 12 deploy the built sample through 08, then query the observer.
+11-logs-metrics.sh build,observability
+12-alert-fires.sh build,observability
+# 17 needs ClusterWorkflow dockerfile-builder and ClusterTrait observability-alert-rule.
+17-golden-allowlists.sh build,observability

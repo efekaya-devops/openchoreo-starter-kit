@@ -1,6 +1,7 @@
 #!/bin/bash
 # Golden paths worker + cronjob: the rendered Deployment and CronJob carry our defaults.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.

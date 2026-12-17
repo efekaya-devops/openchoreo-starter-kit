@@ -7,6 +7,7 @@
 # Idempotent: kubectl apply everywhere; re-runs pass on a cluster that
 # already has hello. See docs/learn/promote-to-staging.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -101,7 +102,7 @@ port=$(kubectl get svc gateway-default -n openchoreo-data-plane \
   -o jsonpath='{.spec.ports[0].port}' 2>/dev/null || true)
 [ -n "$port" ] || port=19080
 
-url="http://${route_host}:${port}${route_path}/greeter/greet"
+url="$(app_origin "$route_host" "$port")${route_path}/greeter/greet"
 echo "curl $url"
 code=$(curl -s -o /tmp/.05-body -w "%{http_code}" --retry 5 --retry-delay 2 "$url" || true)
 body=$(head -c 80 /tmp/.05-body 2>/dev/null || true)

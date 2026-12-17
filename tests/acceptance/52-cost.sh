@@ -3,6 +3,7 @@
 # path the console cost page calls returns the same, and the page route answers 200. Skips when
 # `make finops` has not been run. See docs/learn/cost-insight.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -24,9 +25,9 @@ if ! kubectl -n openchoreo-observability-plane get deploy opencost >/dev/null 2>
   exit 0
 fi
 
-THUNDER=http://thunder.openchoreo.localhost:8080
-OBSERVER=http://observer.openchoreo.localhost:11080
-CONSOLE=http://openchoreo.localhost:8080
+THUNDER=$THUNDER_URL
+OBSERVER=$OBSERVER_URL
+CONSOLE=$CONSOLE_URL
 MCP=$OBSERVER/mcp
 CLIENT_ID=${MCP_CLIENT_ID:-service_mcp_client}
 CLIENT_SECRET=${MCP_CLIENT_SECRET:-service_mcp_client_secret}

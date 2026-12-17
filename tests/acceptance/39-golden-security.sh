@@ -1,6 +1,7 @@
 #!/bin/bash
 # Golden paths are secure by default: Deployment and CronJob carry the baseline and still run.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 WHAT="golden paths render the security baseline and still run"
@@ -86,7 +87,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
 done
 [ "$phase" = "Running" ] || { echo "FAIL: gp-http pod is '$phase', not Running"; kubectl get pod -n "$ns" -l "openchoreo.dev/component=gp-http" || true; exit 1; }
 
-gw="http://development-default.openchoreoapis.localhost:19080/gp-http-http/greeter/greet"
+gw="$(app_url development default)/gp-http-http/greeter/greet"
 body=""; deadline=$((SECONDS + 60))
 while [ "$SECONDS" -lt "$deadline" ]; do
   body=$(curl -sf -m 5 "$gw" 2>/dev/null || true)

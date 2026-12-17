@@ -2,6 +2,7 @@
 # scripts/migrate-workload.sh moves migdemo from default to migdemo-target on
 # development; the source is gone and the target answers. See docs/learn/migration.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -34,6 +35,7 @@ scripts/new-namespace.sh migdemo-target
 kubectl exec -n openbao openbao-0 -- sh -c "BAO_TOKEN=root bao kv put secret/migdemo-secret value='tok-$RANDOM'" >/dev/null
 kubectl apply -f platform/samples/migration/secretreference.yaml
 kubectl apply -f platform/samples/migration/migdemo.yaml
+kubectl wait releasebinding/migdemo-development -n default --for=create --timeout=60s
 kubectl wait releasebinding/migdemo-development -n default --for=condition=Ready --timeout=180s
 
 start=$SECONDS
@@ -41,7 +43,7 @@ scripts/migrate-workload.sh migdemo default migdemo-target --cutover
 echo "migration took $((SECONDS - start))s"
 
 # k3s kube-router refuses a new pod's traffic for a few seconds.
-url=http://development-migdemo-target.openchoreoapis.localhost:19080/migdemo-http/greeter/greet
+url="$(app_url development migdemo-target)/migdemo-http/greeter/greet"
 code=000
 for _ in $(seq 20); do
   code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$url" || true)

@@ -8,6 +8,7 @@
 # template titles from the catalog (polled up to 330 s, the catalog
 # syncs every 5 min). See docs/learn/self-service.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 WHAT="console scaffolder creates worker, cronjob, web-frontend; titles start with 'Golden path: '"

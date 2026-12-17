@@ -8,6 +8,7 @@
 # them and waits until the data-plane objects are gone (max 180 s).
 # See docs/learn/self-service.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 WHAT="console scaffolder creates a Ready Postgres Resource (ss-db)"

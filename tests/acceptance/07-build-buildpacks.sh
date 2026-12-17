@@ -16,6 +16,7 @@
 # the re-run starts clean and no Error pod is left in workflows-default
 # (which would break test 00 on the next `make acceptance`).
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -106,12 +107,12 @@ while [ "$SECONDS" -lt "$deadline" ]; do
   image=$(kubectl get workload "$WORKLOAD" -n default \
     -o jsonpath='{.spec.container.image}' 2>/dev/null || true)
   case "$image" in
-    host.k3d.internal:10082/*) break ;;
+    "$REGISTRY_HOST"/*) break ;;
   esac
   sleep 5
 done
 case "$image" in
-  host.k3d.internal:10082/*)
+  "$REGISTRY_HOST"/*)
     echo "ok: $WORKLOAD image=$image"
     ;;
   *)

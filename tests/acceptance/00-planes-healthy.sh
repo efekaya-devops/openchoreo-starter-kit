@@ -2,6 +2,7 @@
 # Every pod in the cluster is Running or Completed. Pods that are still starting or
 # terminating (probe pods of other tests, parallel builds) get up to 60 s to settle.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
 # A test another test invokes runs with ACC_CHILD=1 and stays silent on

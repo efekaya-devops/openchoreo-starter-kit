@@ -2,6 +2,7 @@
 # Pod Security Admission on app namespaces: the cell namespaces carry the
 # labels and a privileged pod is refused. See docs/learn/security-baseline.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 WHAT="app namespaces enforce Pod Security baseline"
@@ -54,7 +55,7 @@ done
 
 # Production lives on the second cluster; read-only label check, skipped if absent.
 prod=$HOME/.kube/k3d-openchoreo-prod.yaml
-if [ -f "$prod" ]; then
+if [ "$STARTER_KIT_MODE" = local ] && [ -f "$prod" ]; then
   ns=$(kubectl --kubeconfig "$prod" get ns -o name \
     -l "openchoreo.dev/namespace=default,openchoreo.dev/project=default,openchoreo.dev/environment=production" | sed 's#namespace/##')
   [ -n "$ns" ] || { echo "FAIL: no production namespace on the prod cluster"; exit 1; }

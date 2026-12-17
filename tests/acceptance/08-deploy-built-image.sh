@@ -18,6 +18,7 @@
 # rendered Deployment: the Workload kind itself is only the build's output
 # descriptor and has no .status at all.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -54,12 +55,12 @@ while [ "$SECONDS" -lt "$deadline" ]; do
   image=$(kubectl get workload "$WORKLOAD" -n default \
     -o jsonpath='{.spec.container.image}' 2>/dev/null || true)
   case "$image" in
-    host.k3d.internal:10082/*) break ;;
+    "$REGISTRY_HOST"/*) break ;;
   esac
   sleep 5
 done
 case "$image" in
-  host.k3d.internal:10082/*)
+  "$REGISTRY_HOST"/*)
     echo "ok: workload/$WORKLOAD image=$image (built image)"
     ;;
   *)
@@ -68,7 +69,7 @@ case "$image" in
     image=$(kubectl get workload "$WORKLOAD" -n default \
       -o jsonpath='{.spec.container.image}' 2>/dev/null || true)
     case "$image" in
-      host.k3d.internal:10082/*) echo "ok: workload/$WORKLOAD image=$image (built image)" ;;
+      "$REGISTRY_HOST"/*) echo "ok: workload/$WORKLOAD image=$image (built image)" ;;
       *) echo "FAIL: workload/$WORKLOAD image '${image:-<none>}' is not from the local registry"; exit 1 ;;
     esac
     ;;
@@ -121,7 +122,7 @@ fi
 echo "ok: endpoint $name -> http://${host}:${port}${path}"
 
 # 5. Curl the endpoint through the gateway, require HTTP 200.
-url="http://${host}:${port}${path}/greeter/greet"
+url="$(app_origin "$host" "$port")${path}/greeter/greet"
 echo "curl $url"
 body_file=".08-body.$$"
 code=$(curl -s -o "$body_file" -w "%{http_code}" --retry 5 --retry-delay 2 "$url" || true)

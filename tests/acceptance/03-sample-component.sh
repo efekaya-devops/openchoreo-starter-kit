@@ -3,6 +3,7 @@
 # poll the development ReleaseBinding (autoDeploy makes the platform create it)
 # until its Ready condition is True. Idempotent: kubectl apply, re-runnable.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.

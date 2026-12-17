@@ -11,6 +11,7 @@
 # "name" and leaves key empty, which breaks the ExternalSecret render.
 # See docs/learn/secrets.md and docs/learn/self-service.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -89,6 +90,7 @@ console_run template:default/template-http-service "$values" \
 echo "ok: scaffolder task for ss-secret completed"
 
 # 4. ReleaseBinding renders and goes Ready.
+kubectl wait releasebinding/ss-secret-development -n default --for=create --timeout=60s
 kubectl wait releasebinding/ss-secret-development -n default --for=condition=Ready --timeout=180s \
   || { echo "FAIL: ss-secret-development was not Ready within 180s"; exit 1; }
 echo "ok: releasebinding ss-secret-development is Ready"

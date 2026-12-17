@@ -160,6 +160,13 @@ create_cluster() {
             curl -fsSL "$(asset install/k3d/single-cluster/config.yaml)" | k3d cluster create "$CLUSTER_NAME" --config=-
         fi
     fi
+    # Starter kit patch: k3s can answer EOF for a few seconds after create; wait for the API.
+    local i
+    for i in $(seq 1 60); do
+        $KUBECTL get --raw=/readyz >/dev/null 2>&1 && return 0
+        sleep 2
+    done
+    fail "the Kubernetes API of cluster '${CLUSTER_NAME}' did not become ready within 120s"
 }
 
 install_prerequisites() {

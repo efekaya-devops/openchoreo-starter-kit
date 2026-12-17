@@ -5,6 +5,7 @@
 #   0 = no drift, 1 = drift, >1 = error. Any non-zero outcome fails.
 # See docs/learn/kubectl-diff.md.
 set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -32,9 +33,9 @@ command -v kubectl >/dev/null || { echo "FAIL: kubectl required"; exit 1; }
 # KUBECONFIG defaults to the k3d kubeconfig when run outside make.
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/k3d-openchoreo.yaml}"
 
-output=$(kubectl diff --server-side --force-conflicts \
+output=$(platform_manifests | kubectl diff --server-side --force-conflicts \
   --field-manager=starter-kit \
-  -f platform/base/ 2>&1)
+  -f - 2>&1)
 rc=$?
 
 if [ "$rc" -eq 0 ]; then

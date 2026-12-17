@@ -1,6 +1,7 @@
 #!/bin/bash
 # Golden path web-frontend: readiness probe only, no HPA, an external route.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.

@@ -9,6 +9,7 @@
 #      "Hello, Stranger!".
 # Idempotent: kubectl apply only. See docs/learn/endpoint-dependencies.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -33,6 +34,8 @@ kubectl apply -f platform/samples/hello/component.yaml
 kubectl apply -f platform/samples/hello/workload.yaml
 kubectl apply -f platform/samples/dependency/caller.yaml
 
+kubectl wait releasebinding/hello-development releasebinding/caller-development \
+  -n default --for=create --timeout=60s
 kubectl wait releasebinding/hello-development releasebinding/caller-development \
   -n default --for=condition=Ready --timeout=180s
 echo "ok: hello-development and caller-development Ready"

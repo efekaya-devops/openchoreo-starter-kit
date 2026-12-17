@@ -9,8 +9,8 @@
 #                                        poll every 3s up to 180s.
 # See docs/learn/self-service.md.
 
-CONSOLE_URL=${CONSOLE_URL:-http://openchoreo.localhost:8080}
-THUNDER_URL=${THUNDER_URL:-http://thunder.openchoreo.localhost:8080}
+# shellcheck source=env.sh
+. "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 console_login() {
   local C="$CONSOLE_URL" T="$THUNDER_URL" J authz loc exec_id auth_id view act ch as cb url html enc tokens
@@ -29,7 +29,7 @@ console_login() {
   act=$(jq -r '[.data.actions[]?|select(.nextNode=="credentials_auth")|.ref][0]' <<<"$view")
   ch=$(jq -r '.challengeToken//""' <<<"$view")
   as=$(_console_flow "$(jq -n --arg e "$exec_id" --arg a "$act" --arg c "$ch" \
-    '{executionId:$e,action:$a,challengeToken:$c,inputs:{username:"admin@openchoreo.dev",password:"Admin@123"}}')" | jq -r .assertion)
+    --arg u "$ADMIN_USER" --arg p "$ADMIN_PASS" '{executionId:$e,action:$a,challengeToken:$c,inputs:{username:$u,password:$p}}')" | jq -r .assertion)
   cb=$(curl -s -X POST "$T/oauth2/auth/callback" -H 'Content-Type: application/json' \
     -d "$(jq -n --arg a "$auth_id" --arg s "$as" '{authId:$a,assertion:$s}')")
   url=$(jq -r '.. | strings | select(test("handler/frame"))' <<<"$cb" | head -1)

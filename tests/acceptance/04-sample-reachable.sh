@@ -5,6 +5,7 @@
 # the endpoint through the data-plane gateway and require HTTP 200.
 # See docs/learn/gateway.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -78,7 +79,7 @@ port=$(kubectl get svc gateway-default -n openchoreo-data-plane \
 [ -n "$port" ] || port=19080
 
 # 3. Curl the endpoint through the gateway, require HTTP 200.
-url="http://${host}:${port}${path}/greeter/greet"
+url="$(app_origin "$host" "$port")${path}/greeter/greet"
 echo "curl $url"
 code=$(curl -s -o /tmp/.04-body -w "%{http_code}" --retry 5 --retry-delay 2 "$url" || true)
 body=$(head -c 80 /tmp/.04-body 2>/dev/null || true)

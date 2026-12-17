@@ -1,6 +1,7 @@
 #!/bin/bash
 # Golden path allowlists: only dockerfile-builder, only listed traits.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 command -v kubectl >/dev/null || { echo "FAIL: kubectl required"; exit 1; }
 command -v jq >/dev/null || { echo "FAIL: jq required"; exit 1; }

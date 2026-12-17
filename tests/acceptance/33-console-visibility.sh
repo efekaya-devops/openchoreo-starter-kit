@@ -9,6 +9,7 @@
 #   2. ss-prj (project): no externalURLs, and the same gateway path 404s.
 # See docs/learn/self-service.md and docs/learn/endpoints.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -114,7 +115,7 @@ echo "ok: ss-prj-development has no externalURLs.http"
 
 # 6. The gateway: only the external one is routed. Route programming lags the
 # ReleaseBinding, so retry up to 60 s before calling a 404 a failure.
-gw="http://development-default.openchoreoapis.localhost:19080"
+gw=$(app_url development default)
 deadline=$((SECONDS + 60))
 code=""
 while [ "$SECONDS" -lt "$deadline" ]; do

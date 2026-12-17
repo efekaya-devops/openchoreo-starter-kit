@@ -3,6 +3,7 @@
 # Flow (see docs/learn/auth.md): /oauth2/authorize -> executionId -> /flow/execute
 # with username/password -> authorization code -> /oauth2/token.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
 # A test another test invokes runs with ACC_CHILD=1 and stays silent on
@@ -20,14 +21,12 @@ acc_finish() {
 }
 trap 'rc=$?; cleanup 2>/dev/null || true; acc_finish "$rc"' EXIT
 
-CONSOLE=http://openchoreo.localhost:8080
-API=http://api.openchoreo.localhost:8080/health
-THUNDER=http://thunder.openchoreo.localhost:8080
+CONSOLE=$CONSOLE_URL
+API=$API_URL/health
+THUNDER=$THUNDER_URL
 CLIENT_ID=openchoreo-backstage-client
 CLIENT_SECRET=backstage-portal-secret
-REDIRECT=http://openchoreo.localhost:8080/api/auth/openchoreo-auth/handler/frame
-ADMIN_USER=admin@openchoreo.dev
-ADMIN_PASS='Admin@123'
+REDIRECT=$CONSOLE_REDIRECT
 
 command -v jq >/dev/null || { echo "FAIL: jq required"; exit 1; }
 

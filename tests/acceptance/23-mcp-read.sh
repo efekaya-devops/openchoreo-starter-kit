@@ -3,6 +3,7 @@
 # tools/list contains list_components, list_components returns hello, and a
 # request without a token gets 401. Read tools only. See docs/learn/agent-mcp.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -21,8 +22,8 @@ acc_finish() {
 }
 trap 'rc=$?; cleanup 2>/dev/null || true; acc_finish "$rc"' EXIT
 
-THUNDER=http://thunder.openchoreo.localhost:8080
-MCP=http://api.openchoreo.localhost:8080/mcp
+THUNDER=$THUNDER_URL
+MCP=$API_URL/mcp
 # Upstream dev client (bound to admin here): this test only calls read tools.
 CLIENT_ID=${MCP_CLIENT_ID:-service_mcp_client}
 CLIENT_SECRET=${MCP_CLIENT_SECRET:-service_mcp_client_secret}

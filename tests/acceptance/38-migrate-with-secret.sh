@@ -2,6 +2,7 @@
 # migrate-workload.sh carries migdemo's SecretReference to the target and
 # refuses --cutover while migdemo-caller depends on it. See docs/learn/migration.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -38,6 +39,7 @@ echo "ok: value written to secret/migdemo-secret"
 scripts/new-namespace.sh migdemo-target
 kubectl apply -f platform/samples/migration/secretreference.yaml
 kubectl apply -f platform/samples/migration/migdemo.yaml
+kubectl wait releasebinding/migdemo-development -n default --for=create --timeout=60s
 kubectl wait releasebinding/migdemo-development -n default --for=condition=Ready --timeout=180s
 kubectl apply -f platform/samples/migration/caller.yaml
 kubectl wait releasebinding/migdemo-caller-development -n default --for=condition=Ready --timeout=180s

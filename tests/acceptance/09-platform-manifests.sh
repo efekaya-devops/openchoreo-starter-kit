@@ -6,6 +6,7 @@
 #   3. All three Environments (development, staging, production) exist.
 # See docs/learn/platform-manifests.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -27,8 +28,16 @@ trap 'rc=$?; cleanup 2>/dev/null || true; acc_finish "$rc"' EXIT
 command -v kubectl >/dev/null || { echo "FAIL: kubectl required"; exit 1; }
 
 # 1. Apply twice; both runs must exit 0 (idempotency).
-make platform
-make platform
+# Cluster mode: the Makefile pins the k3d kubeconfig, so apply the same manifests directly.
+platform_apply() {
+  if [ "$STARTER_KIT_MODE" = cluster ]; then
+    platform_manifests | kubectl apply --server-side --force-conflicts --field-manager=starter-kit -f - >/dev/null
+  else
+    make platform
+  fi
+}
+platform_apply
+platform_apply
 echo "ok: make platform exits 0 and is idempotent"
 
 # 2. Default Project and DeploymentPipeline exist.

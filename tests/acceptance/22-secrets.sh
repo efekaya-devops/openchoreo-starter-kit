@@ -2,6 +2,7 @@
 # A value written to OpenBao reaches the secretdemo pod as DEMO_SECRET through
 # SecretReference + secretKeyRef. See docs/learn/secrets.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.

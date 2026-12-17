@@ -3,6 +3,7 @@
 # write is refused, nothing is created, and the refusal is in the audit log.
 # See docs/learn/agent-authz.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -21,8 +22,8 @@ acc_finish() {
 }
 trap 'rc=$?; cleanup 2>/dev/null || true; acc_finish "$rc"' EXIT
 
-THUNDER=http://thunder.openchoreo.localhost:8080
-MCP=http://api.openchoreo.localhost:8080/mcp
+THUNDER=$THUNDER_URL
+MCP=$API_URL/mcp
 # Upstream permission-less test client, used here as "the agent".
 CLIENT_ID=mcp-e2e-subject-client
 CLIENT_SECRET=mcp-e2e-subject-secret
@@ -89,7 +90,13 @@ if kubectl get component agent-denied-probe -n default >/dev/null 2>&1; then
 fi
 echo "ok: agent-denied-probe was not created"
 
-# g. The refusal is in the audit log (reads are not audited).
+# g. The refusal is in the audit log (reads are not audited). The audit log is enabled
+# together with the observability plane; a live cluster without that add-on has none.
+if [ "$STARTER_KIT_MODE" = cluster ] && [ "${WITH_OBSERVABILITY:-false}" != true ]; then
+  echo "skip: audit log check (needs the observability add-on)"
+  WHAT="agent identity is read-only (create refused; audit not checked)"
+  exit 0
+fi
 hit=""
 deadline=$((SECONDS + 60))
 while [ "$SECONDS" -lt "$deadline" ]; do

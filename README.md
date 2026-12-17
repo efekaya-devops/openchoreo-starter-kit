@@ -1,15 +1,59 @@
 # OpenChoreo starter kit
 
-A local OpenChoreo (OpenRiti) platform on k3d, in two clusters: a control-plane cluster
+Try OpenChoreo (OpenRiti) on your laptop in a few minutes, or install it on your own
+Kubernetes cluster. The full local install runs in two k3d clusters: a control-plane cluster
 with a development and a staging data plane, and a separate `prod` cluster that serves the
 `production` environment. A component is promoted from development to staging to production
 across clusters. Developers create components, workers, cronjobs, web frontends and Postgres
 resources from the console. An acceptance suite checks all of it against the running clusters.
 
-Pinned to OpenChoreo 1.3.4 (`profiles/local.env`). Everything runs on `*.localhost`, with
-upstream dev defaults only (for example the OpenBao dev token `root`).
+Pinned to OpenChoreo 1.3.4. Credentials are upstream dev defaults (for example the OpenBao dev
+token `root`): this kit is for trying OpenChoreo, not for production.
 
-## Requirements
+## First look (local)
+
+Requirements: Docker with at least 4 GiB of VM memory, `k3d`, `kubectl`, `helm`, `curl` and
+`jq`. Tested on macOS (Apple silicon) with Colima.
+
+```
+make preflight PROFILE=demo
+make demo
+```
+
+`make demo` installs the control plane and one data plane (no build or observability plane),
+applies the platform base, deploys the sample service `hello` and checks that it answers. It
+took 166 seconds on an Apple silicon Mac with the container images already downloaded; the
+first run also downloads them. Then open the console at `http://openchoreo.localhost:8080` and
+log in as `admin@openchoreo.dev` / `Admin@123` (an upstream dev default, local only).
+
+Remove it with `make down`. More in [docs/learn/first-look.md](docs/learn/first-look.md).
+
+## On your own cluster
+
+Requirements: Kubernetes 1.34 or later, LoadBalancer support, NetworkPolicy enforcement, a
+default StorageClass, cluster-admin rights and outbound internet access.
+
+```
+make cluster-up CONTEXT=<your-context>
+make cluster-platform CONTEXT=<your-context>
+make cluster-smoke CONTEXT=<your-context>
+```
+
+`CONTEXT` is required on purpose, so the kit never installs into your current context by
+accident. Add `ADDONS=build,observability` to `make cluster-up` for the build and observability
+planes. Hosts use nip.io names and a self-signed CA, so the browser shows a certificate warning.
+This is for trying OpenChoreo, not production: OpenBao runs in dev mode and the credentials are
+the upstream defaults. Remove it with `make cluster-down CONTEXT=<your-context>`.
+Tested on AKS (2 nodes of 4 vCPU and 16 GiB, Cilium dataplane): `cluster-up` with both add-ons
+took 6 minutes and the smoke suite passed 32 of 32 tests in 14 minutes.
+Details in [docs/learn/cluster-install.md](docs/learn/cluster-install.md).
+
+## Full local install
+
+The rest of this README covers the full local install with both clusters and the acceptance
+suite.
+
+### Requirements
 
 Tested on macOS (Apple silicon) with Colima.
 
@@ -25,7 +69,7 @@ The kubeconfig is written to `~/.kube/k3d-openchoreo.yaml` and never merged into
 `~/.kube/config`. The Makefile exports it as `KUBECONFIG`, so your default context is untouched.
 Export the same variable in your shell when you run `kubectl` by hand.
 
-## Steps
+### Steps
 
 Run them in this order from this directory.
 

@@ -1,0 +1,42 @@
+# Acceptance tests that run on a live cluster with only the control and data planes.
+# One filename per line, run in order by scripts/cluster/smoke.sh. Add-on tests: cluster-addons.list.
+#
+# Not listed, and why:
+#   01-up-idempotent.sh            runs `make up` (k3d install)
+#   06-promote-production.sh       production env points at the second data plane `prod`
+#   21-postgres-environments.sh    same, plus the prod cluster kubeconfig
+#   25-second-data-plane.sh        needs the second k3d cluster (k3d, docker memory check)
+#   26-multi-cluster-promotion.sh  same, plus gateway port 19081
+#   41-install-profile.sh          checks `make -n up` (local installer only)
+#   44-gitops-platform-sync.sh     needs `make gitops` (in-cluster Gitea and Argo CD)
+#   52-cost.sh                     needs `make finops` (OpenCost module)
+#   62-project-bindings.sh         waits for a Ready production binding (data plane `prod`)
+#
+# Assumes the kit's OpenBao (dev token `root`, pod openbao-0) for 22, 34, 37, 38.
+00-planes-healthy.sh
+02-smoke.sh
+03-sample-component.sh
+04-sample-reachable.sh
+05-promote-staging.sh
+09-platform-manifests.sh
+10-drift.sh
+13-cell-isolation.sh
+14-golden-http-service.sh
+15-golden-worker-cronjob.sh
+16-golden-web-frontend.sh
+18-endpoint-visibility.sh
+19-endpoint-dependency.sh
+20-postgres.sh
+22-secrets.sh
+23-mcp-read.sh
+24-agent-readonly.sh
+31-console-http-service.sh
+32-console-golden-paths.sh
+33-console-visibility.sh
+34-console-secret-env.sh
+35-console-postgres.sh
+36-new-namespace.sh
+37-migrate-workload.sh
+38-migrate-with-secret.sh
+39-golden-security.sh
+40-pod-security.sh

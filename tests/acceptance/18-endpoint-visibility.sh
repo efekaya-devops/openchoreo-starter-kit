@@ -8,6 +8,7 @@
 # Idempotent: kubectl apply only. Needs project "other".
 # See docs/learn/endpoints.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -64,7 +65,7 @@ check() { # <label> <expected> <got>
 }
 
 # 2. Gateway: only external endpoints get an HTTPRoute.
-gw="http://development-default.openchoreoapis.localhost:19080"
+gw=$(app_url development default)
 code() { curl -s -o /dev/null -w '%{http_code}' -m 10 "$gw/$1-http/greeter/greet" || true; }
 check "gateway hello (external)" 200 "$(code hello)"
 check "gateway vis-project (project)" 404 "$(code vis-project)"

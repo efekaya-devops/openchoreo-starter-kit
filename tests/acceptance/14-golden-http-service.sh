@@ -1,6 +1,7 @@
 #!/bin/bash
 # Golden path http-service: the rendered Deployment carries our defaults.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.

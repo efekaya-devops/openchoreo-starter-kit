@@ -1,0 +1,19 @@
+# One data plane (demo, live cluster, or local without make up-prod): production runs on
+# ClusterDataPlane default instead of the second k3d data plane `prod`.
+# Render with: kubectl kustomize --load-restrictor LoadRestrictionsNone platform/overlays/single-dataplane
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base/agent-authz.yaml
+  - ../../base/deployment-pipeline-default.yaml
+  - ../../base/environments.yaml
+  - ../../base/project-binding-reconciler.yaml
+  - ../../base/project-default.yaml
+patches:
+  - target:
+      kind: Environment
+      name: production
+    patch: |-
+      - op: replace
+        path: /spec/dataPlaneRef/name
+        value: default

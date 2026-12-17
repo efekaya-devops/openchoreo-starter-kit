@@ -2,6 +2,7 @@
 # scripts/new-namespace.sh creates a working namespace for any name and removes
 # it cleanly; it refuses to delete 'default'. See docs/learn/namespaces.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.

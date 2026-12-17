@@ -31,6 +31,7 @@
 #
 # See docs/learn/observability-alerts.md.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 cd "$(dirname "$0")/../.."
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
@@ -53,13 +54,11 @@ command -v kubectl >/dev/null || { echo "FAIL: kubectl required"; exit 1; }
 command -v curl >/dev/null || { echo "FAIL: curl required"; exit 1; }
 command -v jq >/dev/null || { echo "FAIL: jq required"; exit 1; }
 
-OBS=http://observer.openchoreo.localhost:11080
-THUNDER=http://thunder.openchoreo.localhost:8080
+OBS=$OBSERVER_URL
+THUNDER=$THUNDER_URL
 CLIENT_ID=openchoreo-backstage-client
 CLIENT_SECRET=backstage-portal-secret
-REDIRECT=http://openchoreo.localhost:8080/api/auth/openchoreo-auth/handler/frame
-ADMIN_USER=admin@openchoreo.dev
-ADMIN_PASS='Admin@123'
+REDIRECT=$CONSOLE_REDIRECT
 
 RB=built-development
 ENV=development
@@ -192,7 +191,7 @@ endpoint_json=$(kubectl get releasebinding "$RB" -n default \
 host=$(printf '%s' "$endpoint_json" | jq -r '.externalURLs.http.host')
 port=$(printf '%s' "$endpoint_json" | jq -r '.externalURLs.http.port')
 path=$(printf '%s' "$endpoint_json" | jq -r '.externalURLs.http.path')
-url="http://${host}:${port}${path}/greeter/greet"
+url="$(app_origin "$host" "$port")${path}/greeter/greet"
 echo "ok: generating 3 requests via $url"
 for i in 1 2 3; do
   req_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" || true)
