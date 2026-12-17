@@ -23,7 +23,12 @@ k() { kubectl --context "$CONTEXT" "$@"; }
 h() { helm --kube-context "$CONTEXT" "$@"; }
 
 [[ -n "$CONTEXT" ]] || { usage >&2; fail "--context is required"; }
-[[ "$CONTEXT" != *aks-platform* ]] || fail "refusing context '$CONTEXT'"
+# STARTER_KIT_DENY_CONTEXTS: space-separated glob patterns of contexts this kit must never touch.
+read -ra deny <<<"${STARTER_KIT_DENY_CONTEXTS:-}"
+for p in ${deny[@]+"${deny[@]}"}; do
+    # shellcheck disable=SC2053  # $p unquoted on purpose: glob match
+    [[ "$CONTEXT" != $p ]] || fail "context '$CONTEXT' matches STARTER_KIT_DENY_CONTEXTS ('$p')"
+done
 kubectl config get-contexts "$CONTEXT" >/dev/null 2>&1 || fail "context '$CONTEXT' not found"
 
 if [[ "$YES" != "true" ]]; then

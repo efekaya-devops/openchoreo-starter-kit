@@ -59,7 +59,7 @@ Or call the script directly:
 scripts/cluster/install.sh --context <ctx> [--with-build] [--with-observability] [--domain-ip <ip>] [--eks]
 ```
 
-`CONTEXT` is required. Every `kubectl` and `helm` call passes it explicitly, so your current context does not matter. The script refuses any context name that contains `aks-platform`.
+`CONTEXT` is required. Every `kubectl` and `helm` call passes it explicitly, so your current context does not matter. To protect clusters the kit must never touch, set `STARTER_KIT_DENY_CONTEXTS` to space-separated glob patterns, for example `export STARTER_KIT_DENY_CONTEXTS="*prod* my-shared-cluster"`. The Makefile targets and both scripts refuse a matching context.
 
 The Makefile exports the k3d kubeconfig for the local targets. The `cluster-*` targets do not use it. They run with `KUBECONFIG=$(CLUSTER_KUBECONFIG)`, which is your `KUBECONFIG` from before make started, or `~/.kube/config`. If your shell still exports the k3d kubeconfig, pass your own: `make cluster-up CONTEXT=x CLUSTER_KUBECONFIG=~/.kube/config`.
 

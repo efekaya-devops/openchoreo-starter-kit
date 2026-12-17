@@ -78,7 +78,12 @@ h() {
 has_release() { h list -n "$1" --deployed -q 2>/dev/null | grep -x "$2" >/dev/null; }
 
 [[ -n "$CONTEXT" ]] || { usage >&2; fail "--context is required"; }
-[[ "$CONTEXT" != *aks-platform* ]] || fail "refusing context '$CONTEXT': aks-platform is not a target for this kit"
+# STARTER_KIT_DENY_CONTEXTS: space-separated glob patterns of contexts this kit must never touch.
+read -ra deny <<<"${STARTER_KIT_DENY_CONTEXTS:-}"
+for p in ${deny[@]+"${deny[@]}"}; do
+    # shellcheck disable=SC2053  # $p unquoted on purpose: glob match
+    [[ "$CONTEXT" != $p ]] || fail "context '$CONTEXT' matches STARTER_KIT_DENY_CONTEXTS ('$p')"
+done
 [[ -z "$DOMAIN_IP" || "$DOMAIN_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || fail "--domain-ip must be an IPv4 address"
 
 # resolve <hostname> -> first IPv4 address, or nothing

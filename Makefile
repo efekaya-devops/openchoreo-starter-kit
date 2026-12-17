@@ -99,7 +99,7 @@ comma := ,
 ADDON_LIST := $(subst $(comma), ,$(ADDONS))
 define need_context
 @if [ -z "$(CONTEXT)" ]; then echo "ERROR: CONTEXT is required, e.g. make $@ CONTEXT=my-cluster" >&2; exit 1; fi
-@case "$(CONTEXT)" in *aks-platform*) echo "ERROR: refusing context $(CONTEXT)" >&2; exit 1;; esac
+@set -f; for p in $$STARTER_KIT_DENY_CONTEXTS; do case "$(CONTEXT)" in $$p) echo "ERROR: context $(CONTEXT) matches STARTER_KIT_DENY_CONTEXTS" >&2; exit 1;; esac; done
 endef
 
 cluster-up:
