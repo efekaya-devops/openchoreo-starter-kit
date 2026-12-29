@@ -1,5 +1,7 @@
 # OpenChoreo starter kit
 
+<!-- demo: docs/img/demo.gif -->
+
 Try OpenChoreo (OpenRiti) on your laptop in a few minutes, or install it on your own
 Kubernetes cluster. The full local install runs in two k3d clusters: a control-plane cluster
 with a development and a staging data plane, and a separate `prod` cluster that serves the
