@@ -122,6 +122,7 @@ prerequisites. The numbering has gaps on purpose.
 | 39 | Golden paths render a restricted security context and still run |
 | 40 | App namespaces enforce Pod Security `baseline` |
 | 41 | Install options come from the profile; a missing profile fails |
+| 43 | The workflow plane runs Argo Workflows v4.0.15 or newer (skips without the build add-on) |
 | 44 | Argo CD syncs `platform/base` from the in-cluster Gitea and applies a Git change |
 | 52 | OpenCost answers `query_costs` and the console cost page returns 200 |
 | 62 | Every Project gets a binding for every Environment automatically, and loses it on delete |

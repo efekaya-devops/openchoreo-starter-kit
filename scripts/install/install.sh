@@ -29,6 +29,7 @@ HELM_REPO="oci://ghcr.io/openchoreo/helm-charts"
 CONTROL_PLANE_NS="openchoreo-control-plane"
 DATA_PLANE_NS="openchoreo-data-plane"
 WORKFLOW_PLANE_NS="openchoreo-workflow-plane"
+ARGO_WORKFLOWS_TAG="v4.0.15" # replaces the chart default v4.0.8; see PATCHES.md
 OBSERVABILITY_NS="openchoreo-observability-plane"
 THUNDER_NS="thunder"
 OPENBAO_NS="openbao"
@@ -373,7 +374,8 @@ install_workflow_plane() {
     $HELM upgrade --install openchoreo-workflow-plane "$HELM_REPO/openchoreo-workflow-plane" \
         $(chart_version_args) \
         --namespace "$WORKFLOW_PLANE_NS" \
-        --values "$(asset install/k3d/single-cluster/values-wp.yaml)"
+        --values "$(asset install/k3d/single-cluster/values-wp.yaml)" \
+        --set argo-workflows.images.tag="$ARGO_WORKFLOWS_TAG"
 
     step "Installing workflow templates"
     $KUBECTL apply \

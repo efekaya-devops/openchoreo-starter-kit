@@ -97,3 +97,4 @@ Post-M1:
 | 39-golden-security.sh | golden paths render the security baseline - security-baseline.md |
 | 40-pod-security.sh | app namespaces enforce Pod Security baseline - security-baseline.md |
 | 41-install-profile.sh | install options come from the profile - install.md |
+| 43-argo-workflows-image.sh | workflow plane images and `--executor-image` are Argo Workflows v4.0.15 or newer - workflow-runs.md |
