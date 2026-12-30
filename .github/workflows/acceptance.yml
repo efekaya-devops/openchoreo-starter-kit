@@ -42,6 +42,8 @@ jobs:
           free -m | sed -n 1,2p
       - name: Acceptance tests
         run: bash scripts/ci/run-tests.sh
+      - name: Probe the paketo builder (measures, never fails)
+        run: bash scripts/ci/paketo-probe.sh
       - name: What failed
         if: failure()
         run: bash scripts/ci/diagnose.sh

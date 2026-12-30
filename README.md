@@ -1,5 +1,7 @@
 # OpenChoreo starter kit
 
+[![check](https://github.com/efekaya-devops/openchoreo-starter-kit/actions/workflows/check.yml/badge.svg)](https://github.com/efekaya-devops/openchoreo-starter-kit/actions/workflows/check.yml)
+
 ![Creating a service from a golden path in the OpenChoreo console until it answers](docs/img/demo.gif)
 
 Try OpenChoreo (OpenRiti) on your laptop in a few minutes, or install it on your own
@@ -9,7 +11,7 @@ with a development and a staging data plane, and a separate `prod` cluster that 
 across clusters. Developers create components, workers, cronjobs, web frontends and Postgres
 resources from the console. An acceptance suite checks all of it against the running clusters.
 
-Pinned to OpenChoreo 1.3.4. Credentials are upstream dev defaults (for example the OpenBao dev
+Pinned to OpenChoreo 1.3.5. Credentials are upstream dev defaults (for example the OpenBao dev
 token `root`): this kit is for trying OpenChoreo, not for production.
 
 ## First look (local)
@@ -78,8 +80,8 @@ Run them in this order from this directory.
 | Step | What it does |
 |---|---|
 | `make up` | Creates the k3d cluster `openchoreo` and installs cert-manager, External Secrets, kgateway, OpenBao, Thunder (login), and the control, data, workflow and observability planes. Skips the install when the cluster exists. Options come from `profiles/<name>.env` (`make up PROFILE=example-small` drops the observability plane). |
-| `make up-prod` | Optional. Creates the second cluster `openchoreo-prod` and registers it as data plane `prod`. Needed for tests 25 and 26. |
-| `make platform` | Applies `platform/base/`: default Project, the three Environments, the default DeploymentPipeline, the project-binding reconciler, the read-only agent role. Idempotent. |
+| `make platform` | Applies the platform base: default Project, the three Environments, the default DeploymentPipeline, the project-binding reconciler, the read-only agent role. Idempotent. Run it before `make up-prod`. |
+| `make up-prod` | Optional. Creates the second cluster `openchoreo-prod` and registers it as data plane `prod`. Then run `bash scripts/move-production-env.sh` to put the `production` Environment on it. Needed for tests 06, 21, 25, 26 and 62. |
 | `make check` | Shell syntax of every script, shellcheck when installed, and a server-side dry run of every manifest under `platform/`. |
 | `make acceptance` | Runs `tests/acceptance/*.sh` in order, under a cluster lock, stopping at the first failure. Takes about 12 minutes on a warm cluster. |
 
@@ -141,7 +143,7 @@ Tests 25 and 26 skip without `make up-prod`, test 44 without `make gitops`, test
 - Colima forgets a network setting on restart; `prod-dataplane.sh` sets it again (`docs/learn/multi-cluster.md`).
 - Migration does not follow cross-namespace dependencies, and the multi-environment branch of
   `migrate-workload.sh` has not run live (`docs/learn/migration.md`).
-- OpenChoreo 1.4 changes endpoints and some APIs. `docs/learn/upgrade-v1.4.md` lists what breaks; this kit stays on 1.3.4.
+- OpenChoreo 1.4 changes endpoints and some APIs. `docs/learn/upgrade-v1.4.md` lists what breaks; this kit stays on 1.3.5.
 - Credentials are upstream dev defaults for a local machine. Do not expose these clusters.
 
 Background and help: https://efekaya.io
