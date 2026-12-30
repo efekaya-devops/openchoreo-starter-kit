@@ -162,10 +162,11 @@ $(echo "$ca" | sed 's/^/        /')
 YAML
 
 step "Wait for the agent to connect"
-for _ in $(seq 24); do
+# kubelet retries a missing cert Secret mount with backoff up to about 2 minutes (seen on a GitHub amd64 runner).
+for _ in $(seq 60); do
   [ "$(kc get clusterdataplane prod -o jsonpath='{.status.agentConnection.connected}')" = true ] && {
     echo "ok: clusterdataplane/prod connected"; exit 0; }
   sleep 5
 done
-echo "fail: clusterdataplane/prod not connected after 120 s" >&2
+echo "fail: clusterdataplane/prod not connected after 300 s" >&2
 exit 1

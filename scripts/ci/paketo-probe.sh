@@ -4,13 +4,34 @@
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/k3d-openchoreo.yaml}"
 cat <<'Y' | kubectl apply -f - >/dev/null
 apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: paketo-probe
+  namespace: default
+spec:
+  owner:
+    projectName: default
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+  workflow:
+    kind: ClusterWorkflow
+    name: paketo-buildpacks-builder
+    parameters:
+      repository:
+        url: "https://github.com/openchoreo/sample-workloads"
+        revision:
+          branch: main
+        appPath: "/service-go-greeter"
+---
+apiVersion: openchoreo.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: paketo-probe
   namespace: default
   labels:
     openchoreo.dev/project: default
-    openchoreo.dev/component: built
+    openchoreo.dev/component: paketo-probe
 spec:
   workflow:
     kind: ClusterWorkflow
@@ -41,6 +62,6 @@ if [ "$result" != succeeded ]; then
     echo "-- logs $p"; kubectl logs -n workflows-default "$p" --all-containers --tail=30 2>&1
   done
 fi
-kubectl delete workflowrun paketo-probe -n default --ignore-not-found >/dev/null 2>&1
+kubectl delete workflowrun,component paketo-probe -n default --ignore-not-found >/dev/null 2>&1
 kubectl delete pod -n workflows-default -l 'workflows.argoproj.io/workflow' --field-selector=status.phase=Failed --ignore-not-found >/dev/null 2>&1
 exit 0

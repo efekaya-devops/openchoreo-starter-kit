@@ -9,6 +9,9 @@ for ctx in "$KUBECONFIG" "$HOME/.kube/k3d-openchoreo-prod.yaml"; do
   kubectl get pods -A -o wide 2>&1 | grep -v -E ' (Running|Completed) ' | head -60
   echo "-- warning events"
   kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp 2>&1 | tail -40
+  echo "-- cluster dataplanes"
+  kubectl get clusterdataplanes -o jsonpath='{range .items[*]}{.metadata.name}{" connected="}{.status.agentConnection.connected}{"\n"}{end}' 2>&1
+  kubectl logs -n openchoreo-data-plane deploy/cluster-agent-dataplane --tail=30 2>&1 | tail -30
   echo "-- releasebindings and components"
   kubectl get releasebindings,components,workflowruns -A 2>&1 | head -40
   for p in $(kubectl get pods -A --no-headers 2>/dev/null | awk '$4 != "Running" && $4 != "Completed" {print $1 "/" $2}' | head -8); do

@@ -59,7 +59,7 @@ suite.
 
 ### Requirements
 
-Tested on macOS (Apple silicon) with Colima.
+Tested on macOS (Apple silicon) with Colima, and in CI on Linux (amd64 and arm64).
 
 - Docker with a Linux VM of **10 GiB** memory (`colima start --memory 10 --cpu 4`). Measured:
   the first cluster uses 5.4 to 6.2 GiB, the `prod` cluster about 1.5 GiB. `make up-prod` refuses
@@ -133,6 +133,22 @@ prerequisites. The numbering has gaps on purpose.
 
 Tests 25 and 26 skip without `make up-prod`, test 44 without `make gitops`, test 52 without `make finops`.
 `docs/learn/acceptance-tests.md` has the longer list and `docs/learn/` one note per topic.
+
+## What CI covers
+
+Both workflows run on GitHub-hosted Linux runners with 4 vCPU and 16 GB, on `ubuntu-latest`
+(amd64) and `ubuntu-24.04-arm` (arm64). Tool versions are pinned in `scripts/ci/tools.sh`
+(k3d 5.9.0, kubectl 1.35.0, helm 4.0.4, shellcheck 0.12.0), and every action is pinned to a commit.
+
+| Workflow | When | What runs |
+|---|---|---|
+| `check` | pull requests, push to main | `bash -n` and `shellcheck -S warning` on every script; `make demo` (control and data plane, no build or observability plane) and 17 tests: 00, 02 to 05, 09, 10, 13 to 16, 18, 19, 36, 39, 40, 41. About 8 minutes. |
+| `acceptance` | weekly (Monday), by hand | The full install: `make up`, `make platform`, `make up-prod` with `move-production-env.sh`, `make gitops`, `make finops`, then all 42 tests in `tests/acceptance`, including builds (07, 08), observability (11, 12), the console tests 31 to 35 (they call the console API, no browser), both clusters (06, 21, 25, 26, 62), Argo CD (44) and OpenCost (52). About 40 minutes. |
+
+Last run, OpenChoreo 1.3.5: 42 of 42 passed on amd64 (install 574 s, tests 1666 s) and on arm64
+(install 602 s, tests 1620 s). What CI does not cover: a real browser (no test drives one), the
+`cluster-*` targets on a live cloud cluster (checked by hand on AKS only), macOS and Colima, a
+10 GiB VM (the runners have 16 GB), and any OpenChoreo version other than the pinned one.
 
 ## Known limits
 
