@@ -48,7 +48,7 @@ accident. Add `ADDONS=build,observability` to `make cluster-up` for the build an
 planes. Hosts use nip.io names and a self-signed CA, so the browser shows a certificate warning.
 This is for trying OpenChoreo, not production: OpenBao runs in dev mode and the credentials are
 the upstream defaults. Remove it with `make cluster-down CONTEXT=<your-context>`.
-Tested on AKS (2 nodes of 4 vCPU and 16 GiB, Cilium dataplane): `cluster-up` with both add-ons
+Tested with OpenChoreo 1.3.4 on AKS (2 nodes of 4 vCPU and 16 GiB, Cilium dataplane): `cluster-up` with both add-ons
 took 6 minutes and the smoke suite passed 32 of 32 tests in 14 minutes.
 Details in [docs/learn/cluster-install.md](docs/learn/cluster-install.md).
 
