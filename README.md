@@ -1,6 +1,6 @@
 # OpenChoreo starter kit
 
-<!-- demo: docs/img/demo.gif -->
+![Creating a service from a golden path in the OpenChoreo console until it answers](docs/img/demo.gif)
 
 Try OpenChoreo (OpenRiti) on your laptop in a few minutes, or install it on your own
 Kubernetes cluster. The full local install runs in two k3d clusters: a control-plane cluster
