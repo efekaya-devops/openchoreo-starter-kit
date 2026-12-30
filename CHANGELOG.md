@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.1.0 (draft, not tagged)
+## v0.1.0 (2026-12-30)
 
-Pinned to OpenChoreo (OpenRiti) 1.3.4.
+Pinned to OpenChoreo (OpenRiti) 1.3.5, released 2026-12-14. Its release notes list two controller and API fixes (RenderedRelease cleanup, release snapshot validation); the k3d install script is identical to 1.3.4, so the vendored script and its patches did not change.
 
 ### Added
 
@@ -12,6 +12,7 @@ Pinned to OpenChoreo (OpenRiti) 1.3.4.
 - Install profiles in `profiles/*.env` (version, cluster name, add-ons, OpenSearch CPU request).
 - `STARTER_KIT_DENY_CONTEXTS`: space-separated glob patterns of kube contexts the cluster targets refuse to touch.
 - Acceptance test 43: every Argo Workflows image in the workflow plane and its `--executor-image` must be v4.0.15 or newer. It skips when there is no workflow plane and is part of the build add-on tests in cluster mode.
+- CI: `check` (pull requests and main) runs `bash -n`, shellcheck, and `make demo` with 17 acceptance tests on amd64 and arm64. `acceptance` (weekly and by hand) runs the full install with both clusters, GitOps and FinOps, and all 42 acceptance tests on both. See the README for what this covers.
 
 ### Security
 
@@ -19,11 +20,15 @@ Pinned to OpenChoreo (OpenRiti) 1.3.4.
 
 ### Changed
 
+- The tests and the kit now run on amd64 as well as arm64 (Linux, GitHub Actions runners).
+- `scripts/with-cluster-lock.sh` reads a stale lock's age on Linux and macOS.
+- 17 shellcheck warnings fixed (grep -q after a pipe under pipefail, unused variables, `cd` without a fallback). `make check` now also covers `tests/lib` and `scripts/ci`.
+- README and the multi-cluster steps: run `make platform` before `make up-prod`, then `scripts/move-production-env.sh`.
 - The server-side apply field manager and the annotation key are now `starter-kit`.
 - `make platform` works on a cluster without the `prod` data plane (single-dataplane overlay).
 
 ### Known limits
 
-- Tested on arm64 only. See the README.
+- Paketo builder: see the README, Known limits.
 - The observer MCP resource keeps its localhost audience in ThunderID on a live cluster (see `docs/learn/cluster-install.md`).
 - The CiliumNetworkPolicy that lets host-network Fluent Bit reach OpenSearch covers Cilium only.

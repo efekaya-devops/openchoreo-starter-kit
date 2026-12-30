@@ -42,6 +42,7 @@ jobs:
           free -m | sed -n 1,2p
       - name: Acceptance tests
         run: bash scripts/ci/run-tests.sh
+      # The probe needs the Component "built" from test 07.
       - name: Probe the paketo builder (measures, never fails)
         run: bash scripts/ci/paketo-probe.sh
       - name: What failed

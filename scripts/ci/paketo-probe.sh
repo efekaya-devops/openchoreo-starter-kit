@@ -8,6 +8,9 @@ kind: WorkflowRun
 metadata:
   name: paketo-probe
   namespace: default
+  labels:
+    openchoreo.dev/project: default
+    openchoreo.dev/component: built
 spec:
   workflow:
     kind: ClusterWorkflow
@@ -20,7 +23,7 @@ spec:
         appPath: "/service-go-greeter"
 Y
 start=$SECONDS result=timeout
-while [ $((SECONDS - start)) -lt 900 ]; do
+while [ $((SECONDS - start)) -lt 600 ]; do
   conds=$(kubectl get workflowrun paketo-probe -n default -o jsonpath='{range .status.conditions[*]}{.type}={.status}/{.reason} {end}' 2>/dev/null)
   case "$conds" in
     *WorkflowSucceeded=True*) result=succeeded; break ;;
@@ -32,6 +35,7 @@ msg="paketo-buildpacks-builder on $(uname -m): $result after $((SECONDS - start)
 echo "$msg"
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "$msg" >> "$GITHUB_STEP_SUMMARY"
 if [ "$result" != succeeded ]; then
+  kubectl get workflowrun paketo-probe -n default -o jsonpath='{.status.conditions}{"\n"}'
   kubectl get workflowrun paketo-probe -n default -o jsonpath='{range .status.tasks[*]}{.name}={.phase} {end}{"\n"}'
   for p in $(kubectl get pods -n workflows-default --no-headers 2>/dev/null | awk '/paketo/ {print $1}'); do
     echo "-- logs $p"; kubectl logs -n workflows-default "$p" --all-containers --tail=30 2>&1
