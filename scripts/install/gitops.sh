@@ -70,6 +70,11 @@ if [ "$(kc -n argocd get cm argocd-cm -o jsonpath='{.data.timeout\.reconciliatio
     -p '{"data":{"timeout.reconciliation":"30s","timeout.reconciliation.jitter":"30s"}}'
   kc -n argocd rollout restart deploy/argocd-repo-server statefulset/argocd-application-controller
 fi
+# Without redis every Application stays Unknown. Its registry (public.ecr.aws) sometimes answers 429; kubelet retries.
+kc -n argocd rollout status deploy/argocd-redis --timeout=600s || {
+  echo "fail: argocd-redis is not ready; its last events:" >&2
+  kc -n argocd get events --field-selector type=Warning --sort-by=.lastTimestamp | grep argocd-redis | tail -5 >&2 || true
+  echo "On '429 Too Many Requests': wait a few minutes and run make gitops again." >&2; exit 1; }
 kc -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
 for d in argocd-repo-server argocd-server argocd-applicationset-controller; do
   kc -n argocd rollout status deploy/$d --timeout=300s
