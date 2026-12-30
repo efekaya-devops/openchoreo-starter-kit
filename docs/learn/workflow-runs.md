@@ -24,6 +24,17 @@ status `True`. Poll for that, not for a `Ready` condition. Right after
 
 Timing (measured): cold build ~7 min (base image pull), warm ~1.5 min.
 
+## Argo Workflows image
+
+The workflow plane chart (1.3.4) defaults to Argo Workflows v4.0.8, which still trusts the
+compromised eMudhra certificate authorities. The OpenRiti upgrade guide says to pass
+`--set argo-workflows.images.tag=v4.0.15`. Both installers (`scripts/install/install.sh` and
+`scripts/cluster/install.sh`) do. `helm template` shows the tag on the controller image and on
+its `--executor-image`. Test `43-argo-workflows-image.sh` checks every `argoproj` image in
+`openchoreo-workflow-plane` and the executor image for v4.0.15 or newer. It compares versions
+with the leading `v` removed, because `sort -V` sorts `4.0.15` before any string that starts
+with `v`.
+
 ## What works on this cluster (arm64 k3d)
 
 - `paketo-buildpacks-builder` is broken here: checkout succeeds, then the

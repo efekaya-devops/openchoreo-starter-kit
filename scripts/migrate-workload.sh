@@ -89,6 +89,9 @@ done
 } || rollback "copy failed"
 
 # --- verify
+# The controller creates the binding after the apply; wait on a missing object fails at once.
+kubectl wait releasebinding/"$c-$env" -n "$to" --for=create --timeout=60s >/dev/null 2>&1 \
+  || rollback "releasebinding $c-$env was not created in $to within 60 s"
 kubectl wait releasebinding/"$c-$env" -n "$to" --for=condition=Ready --timeout=180s >/dev/null 2>&1 \
   || rollback "releasebinding $c-$env not Ready in $to within 180 s"
 eps=$(kubectl get releasebinding "$c-$env" -n "$to" -o json | jq -c '.status.endpoints // []')

@@ -9,3 +9,5 @@
 12-alert-fires.sh build,observability
 # 17 needs ClusterWorkflow dockerfile-builder and ClusterTrait observability-alert-rule.
 17-golden-allowlists.sh build,observability
+# 43 checks the Argo Workflows image of the workflow plane.
+43-argo-workflows-image.sh build
