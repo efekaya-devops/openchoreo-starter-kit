@@ -5,7 +5,7 @@ on:
     - cron: "23 4 * * 1"
   workflow_dispatch:
   pull_request:
-    paths: [.github/workflows/acceptance.yml]
+    paths: [.github/workflows/acceptance.yml, scripts/install/**, scripts/ci/**]
 
 permissions:
   contents: read
