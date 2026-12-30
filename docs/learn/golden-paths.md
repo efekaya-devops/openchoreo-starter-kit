@@ -183,8 +183,8 @@ in its status; `make check` cannot catch it. Test 17 (all with
 ### Why only dockerfile-builder
 
 The installed types allow paketo, gcp and ballerina builders as well. Our types
-intentionally allow fewer: the paketo builder fails on this arm64 cluster
+intentionally allow fewer: the paketo builder fails on arm64
 (see [workflow-runs.md](workflow-runs.md) and the header of
-`platform/samples/built/component.yaml`). Only dockerfile-builder works here.
+`platform/samples/built/component.yaml`). Only dockerfile-builder was tested on both architectures.
 The installed ClusterComponentTypes are unchanged, so `deployment/service`,
 used by the `built` sample, keeps all four workflows.

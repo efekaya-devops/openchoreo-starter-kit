@@ -59,7 +59,8 @@ suite.
 
 ### Requirements
 
-Tested on macOS (Apple silicon) with Colima, and in CI on Linux (amd64 and arm64).
+Tested in CI on Linux (amd64 and arm64) with OpenChoreo 1.3.5, and on macOS (Apple silicon) with
+Colima with 1.3.4. The upstream install script is identical for both versions.
 
 - Docker with a Linux VM of **10 GiB** memory (`colima start --memory 10 --cpu 4`). Measured:
   the first cluster uses 5.4 to 6.2 GiB, the `prod` cluster about 1.5 GiB. `make up-prod` refuses
@@ -143,17 +144,17 @@ Both workflows run on GitHub-hosted Linux runners with 4 vCPU and 16 GB, on `ubu
 | Workflow | When | What runs |
 |---|---|---|
 | `check` | pull requests, push to main | `bash -n` and `shellcheck -S warning` on every script; `make demo` (control and data plane, no build or observability plane) and 17 tests: 00, 02 to 05, 09, 10, 13 to 16, 18, 19, 36, 39, 40, 41. About 8 minutes. |
-| `acceptance` | weekly (Monday), by hand | The full install: `make up`, `make platform`, `make up-prod` with `move-production-env.sh`, `make gitops`, `make finops`, then all 42 tests in `tests/acceptance`, including builds (07, 08), observability (11, 12), the console tests 31 to 35 (they call the console API, no browser), both clusters (06, 21, 25, 26, 62), Argo CD (44) and OpenCost (52). About 40 minutes. |
+| `acceptance` | weekly (Monday), by hand, and on pull requests that touch the install or CI scripts | The full install: `make up`, `make platform`, `make up-prod` with `move-production-env.sh`, `make gitops`, `make finops`, then all 42 tests in `tests/acceptance`, including builds (07, 08), observability (11, 12), the console tests 31 to 35 (they call the console API, no browser), both clusters (06, 21, 25, 26, 62), Argo CD (44) and OpenCost (52). About 40 minutes. |
 
-Last run, OpenChoreo 1.3.5: 42 of 42 passed on amd64 (install 574 s, tests 1666 s) and on arm64
-(install 602 s, tests 1620 s). What CI does not cover: a real browser (no test drives one), the
+Run of 2026-12-30, OpenChoreo 1.3.5: 42 of 42 passed on amd64 (install 573 s, tests 1349 s) and on
+arm64 (install 680 s, tests 1331 s). What CI does not cover: a real browser (no test drives one), the
 `cluster-*` targets on a live cloud cluster (checked by hand on AKS only), macOS and Colima, a
 10 GiB VM (the runners have 16 GB), and any OpenChoreo version other than the pinned one.
 
 ## Known limits
 
-- Tested on arm64 only. The `paketo-buildpacks-builder` workflow fails there, so the golden
-  paths allow only `dockerfile-builder` (`docs/learn/workflow-runs.md`).
+- The upstream `paketo-buildpacks-builder` workflow works on amd64 but fails on arm64, so the golden
+  paths allow only `dockerfile-builder`, which works on both (`docs/learn/workflow-runs.md`).
 - One VM of 10 GiB is the floor for both clusters. A build running next to both clusters was not measured.
 - The `prod` cluster has no observability or workflow plane.
 - Colima forgets a network setting on restart; `prod-dataplane.sh` sets it again (`docs/learn/multi-cluster.md`).

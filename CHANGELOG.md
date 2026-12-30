@@ -12,7 +12,7 @@ Pinned to OpenChoreo (OpenRiti) 1.3.5, released 2026-12-14. Its release notes li
 - Install profiles in `profiles/*.env` (version, cluster name, add-ons, OpenSearch CPU request).
 - `STARTER_KIT_DENY_CONTEXTS`: space-separated glob patterns of kube contexts the cluster targets refuse to touch.
 - Acceptance test 43: every Argo Workflows image in the workflow plane and its `--executor-image` must be v4.0.15 or newer. It skips when there is no workflow plane and is part of the build add-on tests in cluster mode.
-- CI: `check` (pull requests and main) runs `bash -n`, shellcheck, and `make demo` with 17 acceptance tests on amd64 and arm64. `acceptance` (weekly and by hand) runs the full install with both clusters, GitOps and FinOps, and all 42 acceptance tests on both. See the README for what this covers.
+- CI: `check` (pull requests and main) runs `bash -n`, shellcheck, and `make demo` with 17 acceptance tests on amd64 and arm64. `acceptance` (weekly, by hand, and on changes to the install or CI scripts) runs the full install with both clusters, GitOps and FinOps, and all 42 acceptance tests on both. See the README for what this covers.
 
 ### Security
 
@@ -29,6 +29,6 @@ Pinned to OpenChoreo (OpenRiti) 1.3.5, released 2026-12-14. Its release notes li
 
 ### Known limits
 
-- Paketo builder: see the README, Known limits.
+- The upstream paketo builder works on amd64 and fails on arm64. The golden paths allow only `dockerfile-builder`.
 - The observer MCP resource keeps its localhost audience in ThunderID on a live cluster (see `docs/learn/cluster-install.md`).
 - The CiliumNetworkPolicy that lets host-network Fluent Bit reach OpenSearch covers Cilium only.
