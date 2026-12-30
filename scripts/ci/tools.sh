@@ -37,4 +37,5 @@ install -m 0755 "$tmp/k3d" "$tmp/kubectl" "$tmp/helm" "$tmp/shellcheck" "$bin/"
 rm -rf "$tmp"
 [ -z "${GITHUB_PATH:-}" ] || echo "$bin" >> "$GITHUB_PATH"
 export PATH="$bin:$PATH"
-k3d version | head -1; kubectl version --client | head -1; helm version --short; shellcheck --version | sed -n 2p
+# no `| head`: under pipefail it can end the step with SIGPIPE (exit 141)
+k3d version; kubectl version --client; helm version --short; shellcheck --version
