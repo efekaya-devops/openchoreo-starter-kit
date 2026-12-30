@@ -236,7 +236,6 @@ while [ "$SECONDS" -lt "$deadline" ]; do
   fired=$(printf '%s' "$alerts_resp" \
     | jq -c '[.alerts[]? | select(.metadata.alertRule.name | endswith("'$INSTANCE'"))][0] // empty' 2>/dev/null || true)
   if [ -n "$fired" ]; then
-    fired_rule=$(printf '%s' "$fired" | jq -r '.metadata.alertRule.name')
     echo "ok: alert fired: $(printf '%s' "$fired" | jq -c '{rule: .metadata.alertRule.name, value: .alertValue, timestamp: .timestamp, channels: .notificationChannels}')"
     exit 0
   fi

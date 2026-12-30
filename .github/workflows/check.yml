@@ -1,0 +1,59 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - run: bash scripts/ci/tools.sh
+      - name: bash -n and shellcheck
+        run: |
+          files=$(git ls-files '*.sh')
+          for f in $files; do bash -n "$f"; done
+          # shellcheck disable=SC2086
+          shellcheck -S warning $files
+          echo "checked $(echo "$files" | wc -l) scripts"
+
+  demo:
+    name: demo (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - run: bash scripts/ci/tools.sh
+      - run: make preflight PROFILE=demo
+      - name: make demo
+        run: |
+          start=$SECONDS
+          make demo
+          echo "make demo took $((SECONDS - start))s on ${{ matrix.arch }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Smoke tests (control and data plane only)
+        run: >
+          bash scripts/ci/run-tests.sh
+          00-planes-healthy.sh 02-smoke.sh 03-sample-component.sh 04-sample-reachable.sh
+          05-promote-staging.sh 09-platform-manifests.sh 10-drift.sh 13-cell-isolation.sh
+          14-golden-http-service.sh 15-golden-worker-cronjob.sh 16-golden-web-frontend.sh
+          18-endpoint-visibility.sh 19-endpoint-dependency.sh 36-new-namespace.sh
+          39-golden-security.sh 40-pod-security.sh 41-install-profile.sh
+      - name: What failed
+        if: failure()
+        run: bash scripts/ci/diagnose.sh

@@ -1,5 +1,7 @@
 # OpenChoreo starter kit
 
+[![check](https://github.com/efekaya-devops/openchoreo-starter-kit/actions/workflows/check.yml/badge.svg)](https://github.com/efekaya-devops/openchoreo-starter-kit/actions/workflows/check.yml)
+
 ![Creating a service from a golden path in the OpenChoreo console until it answers](docs/img/demo.gif)
 
 Try OpenChoreo (OpenRiti) on your laptop in a few minutes, or install it on your own
@@ -9,7 +11,7 @@ with a development and a staging data plane, and a separate `prod` cluster that 
 across clusters. Developers create components, workers, cronjobs, web frontends and Postgres
 resources from the console. An acceptance suite checks all of it against the running clusters.
 
-Pinned to OpenChoreo 1.3.4. Credentials are upstream dev defaults (for example the OpenBao dev
+Pinned to OpenChoreo 1.3.5. Credentials are upstream dev defaults (for example the OpenBao dev
 token `root`): this kit is for trying OpenChoreo, not for production.
 
 ## First look (local)
@@ -46,7 +48,7 @@ accident. Add `ADDONS=build,observability` to `make cluster-up` for the build an
 planes. Hosts use nip.io names and a self-signed CA, so the browser shows a certificate warning.
 This is for trying OpenChoreo, not production: OpenBao runs in dev mode and the credentials are
 the upstream defaults. Remove it with `make cluster-down CONTEXT=<your-context>`.
-Tested on AKS (2 nodes of 4 vCPU and 16 GiB, Cilium dataplane): `cluster-up` with both add-ons
+Tested with OpenChoreo 1.3.4 on AKS (2 nodes of 4 vCPU and 16 GiB, Cilium dataplane): `cluster-up` with both add-ons
 took 6 minutes and the smoke suite passed 32 of 32 tests in 14 minutes.
 Details in [docs/learn/cluster-install.md](docs/learn/cluster-install.md).
 
@@ -57,7 +59,8 @@ suite.
 
 ### Requirements
 
-Tested on macOS (Apple silicon) with Colima.
+Tested in CI on Linux (amd64 and arm64) with OpenChoreo 1.3.5, and on macOS (Apple silicon) with
+Colima with 1.3.4. The upstream install script is identical for both versions.
 
 - Docker with a Linux VM of **10 GiB** memory (`colima start --memory 10 --cpu 4`). Measured:
   the first cluster uses 5.4 to 6.2 GiB, the `prod` cluster about 1.5 GiB. `make up-prod` refuses
@@ -78,8 +81,8 @@ Run them in this order from this directory.
 | Step | What it does |
 |---|---|
 | `make up` | Creates the k3d cluster `openchoreo` and installs cert-manager, External Secrets, kgateway, OpenBao, Thunder (login), and the control, data, workflow and observability planes. Skips the install when the cluster exists. Options come from `profiles/<name>.env` (`make up PROFILE=example-small` drops the observability plane). |
-| `make up-prod` | Optional. Creates the second cluster `openchoreo-prod` and registers it as data plane `prod`. Needed for tests 25 and 26. |
-| `make platform` | Applies `platform/base/`: default Project, the three Environments, the default DeploymentPipeline, the project-binding reconciler, the read-only agent role. Idempotent. |
+| `make platform` | Applies the platform base: default Project, the three Environments, the default DeploymentPipeline, the project-binding reconciler, the read-only agent role. Idempotent. Run it before `make up-prod`. |
+| `make up-prod` | Optional. Creates the second cluster `openchoreo-prod` and registers it as data plane `prod`. Then run `bash scripts/move-production-env.sh` to put the `production` Environment on it. Needed for tests 06, 21, 25, 26 and 62. |
 | `make check` | Shell syntax of every script, shellcheck when installed, and a server-side dry run of every manifest under `platform/`. |
 | `make acceptance` | Runs `tests/acceptance/*.sh` in order, under a cluster lock, stopping at the first failure. Takes about 12 minutes on a warm cluster. |
 
@@ -132,16 +135,32 @@ prerequisites. The numbering has gaps on purpose.
 Tests 25 and 26 skip without `make up-prod`, test 44 without `make gitops`, test 52 without `make finops`.
 `docs/learn/acceptance-tests.md` has the longer list and `docs/learn/` one note per topic.
 
+## What CI covers
+
+Both workflows run on GitHub-hosted Linux runners with 4 vCPU and 16 GB, on `ubuntu-latest`
+(amd64) and `ubuntu-24.04-arm` (arm64). Tool versions are pinned in `scripts/ci/tools.sh`
+(k3d 5.9.0, kubectl 1.35.0, helm 4.0.4, shellcheck 0.12.0), and every action is pinned to a commit.
+
+| Workflow | When | What runs |
+|---|---|---|
+| `check` | pull requests, push to main | `bash -n` and `shellcheck -S warning` on every script; `make demo` (control and data plane, no build or observability plane) and 17 tests: 00, 02 to 05, 09, 10, 13 to 16, 18, 19, 36, 39, 40, 41. About 8 minutes. |
+| `acceptance` | weekly (Monday), by hand, and on pull requests that touch the install or CI scripts | The full install: `make up`, `make platform`, `make up-prod` with `move-production-env.sh`, `make gitops`, `make finops`, then all 42 tests in `tests/acceptance`, including builds (07, 08), observability (11, 12), the console tests 31 to 35 (they call the console API, no browser), both clusters (06, 21, 25, 26, 62), Argo CD (44) and OpenCost (52). About 40 minutes. |
+
+Run of 2026-12-30, OpenChoreo 1.3.5: 42 of 42 passed on amd64 (install 573 s, tests 1349 s) and on
+arm64 (install 680 s, tests 1331 s). What CI does not cover: a real browser (no test drives one), the
+`cluster-*` targets on a live cloud cluster (checked by hand on AKS only), macOS and Colima, a
+10 GiB VM (the runners have 16 GB), and any OpenChoreo version other than the pinned one.
+
 ## Known limits
 
-- Tested on arm64 only. The `paketo-buildpacks-builder` workflow fails there, so the golden
-  paths allow only `dockerfile-builder` (`docs/learn/workflow-runs.md`).
+- The upstream `paketo-buildpacks-builder` workflow works on amd64 but fails on arm64, so the golden
+  paths allow only `dockerfile-builder`, which works on both (`docs/learn/workflow-runs.md`).
 - One VM of 10 GiB is the floor for both clusters. A build running next to both clusters was not measured.
 - The `prod` cluster has no observability or workflow plane.
 - Colima forgets a network setting on restart; `prod-dataplane.sh` sets it again (`docs/learn/multi-cluster.md`).
 - Migration does not follow cross-namespace dependencies, and the multi-environment branch of
   `migrate-workload.sh` has not run live (`docs/learn/migration.md`).
-- OpenChoreo 1.4 changes endpoints and some APIs. `docs/learn/upgrade-v1.4.md` lists what breaks; this kit stays on 1.3.4.
+- OpenChoreo 1.4 changes endpoints and some APIs. `docs/learn/upgrade-v1.4.md` lists what breaks; this kit stays on 1.3.5.
 - Credentials are upstream dev defaults for a local machine. Do not expose these clusters.
 
 Background and help: https://efekaya.io

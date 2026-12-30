@@ -9,7 +9,7 @@ Test: `tests/acceptance/52-cost.sh`.
 
 | Part | Version | Source |
 |---|---|---|
-| Helm chart `finops-opencost` | 0.2.1 (tag `finops-opencost-0.2.1`, committed 2026-10-22) | `oci://cr.openchoreo.dev/openchoreo/helm-charts/finops-opencost`; compatibility table in https://github.com/openchoreo/community-modules/tree/main/finops-opencost: OpenChoreo v1.3.x takes module 0.2.x (we run 1.3.4) |
+| Helm chart `finops-opencost` | 0.2.1 (tag `finops-opencost-0.2.1`, committed 2026-10-22) | `oci://cr.openchoreo.dev/openchoreo/helm-charts/finops-opencost`; compatibility table in https://github.com/openchoreo/community-modules/tree/main/finops-opencost: OpenChoreo v1.3.x takes module 0.2.x (we run 1.3.5) |
 | OpenCost | 1.121.1 (released 2026-08-05), via upstream chart `opencost` 2.5.30 (2026-08-25) | measured: `kubectl get deploy opencost -o jsonpath` image; release dates from `api.github.com/repos/opencost/...` |
 | Adapter `finops-opencost-adapter` | 0.2.1 | measured, same command |
 

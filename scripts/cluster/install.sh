@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Installs OpenChoreo (OpenRiti) 1.3.4 on an existing Kubernetes cluster with a LoadBalancer.
+# Installs OpenChoreo (OpenRiti) 1.3.5 on an existing Kubernetes cluster with a LoadBalancer.
 # Follows the upstream v1.3.x guide "Run OpenChoreo in Your Environment", Steps 1-7.
 # See docs/learn/cluster-install.md. Idempotent: a re-run upgrades in place.
 set -euo pipefail
 
 # -- versions: from the guide; where scripts/install/install.sh (k3d) differs it is noted --
-OPENCHOREO_CHART_VERSION="1.3.4"
-GITHUB_REF="v1.3.4"
+OPENCHOREO_CHART_VERSION="1.3.5"
+GITHUB_REF="v1.3.5"
 GATEWAY_API_VERSION="v1.5.1"
 CERT_MANAGER_VERSION="v1.19.4"
 ESO_VERSION="2.0.1"
@@ -15,7 +15,7 @@ OPENBAO_CHART_VERSION="0.25.6"
 THUNDER_VERSION="1.0.1"
 ARGO_WORKFLOWS_TAG="v4.0.15" # guide only; replaces the chart default v4.0.8
 # The guide uses ${versions.*Module} constants that are not in the saved page.
-# UNVERIFIED: these are the k3d installer's v1.3.4 pins, assumed equal to the guide's.
+# UNVERIFIED: these are the k3d installer's v1.3.5 pins, assumed equal to the guide's.
 LOGS_OPENSEARCH_VERSION="0.7.0"
 TRACES_OPENSEARCH_VERSION="0.8.0"
 METRICS_PROMETHEUS_VERSION="0.8.0"
@@ -196,7 +196,7 @@ preflight() {
     info "server version ${maj}.${min}"
 
     k get storageclass -o jsonpath='{range .items[*]}{.metadata.annotations.storageclass\.kubernetes\.io/is-default-class}{"\n"}{end}' \
-        | grep -qx true || fail "no default StorageClass"
+        | grep -x true >/dev/null || fail "no default StorageClass"
     [[ "$(k auth can-i '*' '*' --all-namespaces 2>/dev/null || true)" == "yes" ]] \
         || fail "cluster-admin is required (kubectl auth can-i '*' '*' --all-namespaces is not 'yes')"
     k get nodes -o custom-columns=NAME:.metadata.name,KERNEL:.status.nodeInfo.kernelVersion,RUNTIME:.status.nodeInfo.containerRuntimeVersion,KUBELET:.status.nodeInfo.kubeletVersion
@@ -585,7 +585,7 @@ EOF
         h upgrade --install openchoreo-observability-plane "$HELM_REPO/openchoreo-observability-plane" \
             --version "$OPENCHOREO_CHART_VERSION" --namespace "$OBS_NS" --create-namespace \
             --timeout 25m --values - <<EOF
-# Chart 1.3.4 refuses its own .invalid placeholders; the guide's Step 7 does not set these.
+# Chart 1.3.5 refuses its own .invalid placeholders; the guide's Step 7 does not set these.
 # OBSERVER_BASE_URL gets its real value in the TLS upgrade below, once the LB IP is known.
 observer:
   openSearchSecretName: opensearch-admin-credentials

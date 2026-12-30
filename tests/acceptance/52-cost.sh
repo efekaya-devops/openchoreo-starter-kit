@@ -77,6 +77,6 @@ echo "ok: REST costs for project default returned items"
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$CONSOLE/cost-insights")
 [ "$code" = "200" ] || { echo "FAIL: $CONSOLE/cost-insights answered HTTP $code"; exit 1; }
 bundle=$(curl -s --max-time 20 "$CONSOLE/" | grep -o '/static/main\.[0-9a-f]*\.js' | head -1)
-curl -s --max-time 30 "$CONSOLE$bundle" | grep -q 'path:"/cost-insights"' \
+curl -s --max-time 30 "$CONSOLE$bundle" | grep 'path:"/cost-insights"' >/dev/null \
   || { echo "FAIL: console bundle has no /cost-insights route"; exit 1; }
 echo "ok: $CONSOLE/cost-insights answers 200 and the bundle defines the route"

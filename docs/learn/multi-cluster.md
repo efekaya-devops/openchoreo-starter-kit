@@ -75,7 +75,7 @@ under a build running at the same time as both clusters.
    context `k3d-openchoreo-prod`; never merged into `~/.kube/config`.
 3. Installs Gateway API CRDs, cert-manager, External Secrets, kgateway, a CoreDNS
    rewrite, the `cluster-gateway-ca` ConfigMap (copied from the first cluster),
-   OpenBao in dev mode and the data-plane chart (1.3.4, same pins as `install.sh`).
+   OpenBao in dev mode and the data-plane chart (1.3.5, same pins as `install.sh`).
    No observability or workflow plane on prod (memory).
 4. Applies `ClusterDataPlane prod` on the first cluster. The manifest is generated
    by the script because the agent CA is specific to the cluster; it does not
@@ -101,7 +101,7 @@ published 8443. Command (what the script runs when the listener is missing):
 
 ```
 helm upgrade openchoreo-control-plane oci://ghcr.io/openchoreo/helm-charts/openchoreo-control-plane \
-  --version 1.3.4 --namespace openchoreo-control-plane --reuse-values --force-conflicts \
+  --version 1.3.5 --namespace openchoreo-control-plane --reuse-values --force-conflicts \
   -f platform/multicluster/values-cp-gateway.yaml
 ```
 

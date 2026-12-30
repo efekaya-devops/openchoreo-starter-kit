@@ -27,11 +27,11 @@ fi
 rm -f "$PROD_KUBECONFIG"
 
 # Assert the cluster is gone from the k3d cluster list.
-if k3d cluster list --no-headers 2>/dev/null | awk '{print $1}' | grep -qx "$CLUSTER"; then
+if k3d cluster list --no-headers 2>/dev/null | awk '{print $1}' | grep -x "$CLUSTER" >/dev/null; then
   echo "fail: cluster $CLUSTER still listed by k3d"
   exit 1
 fi
-if k3d cluster list --no-headers 2>/dev/null | awk '{print $1}' | grep -qx "$PROD"; then
+if k3d cluster list --no-headers 2>/dev/null | awk '{print $1}' | grep -x "$PROD" >/dev/null; then
   echo "fail: cluster $PROD still listed by k3d"
   exit 1
 fi

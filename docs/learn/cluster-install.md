@@ -1,6 +1,6 @@
 # Live cluster install: `make cluster-up`
 
-The kit normally runs on local k3d (`make up`). Live cluster mode installs the same OpenChoreo (OpenRiti) 1.3.4 on a Kubernetes cluster you already have: GKE, EKS, AKS, DOKS, k3s or self-managed. All planes go into that one cluster.
+The kit normally runs on local k3d (`make up`). Live cluster mode installs the same OpenChoreo (OpenRiti) 1.3.5 on a Kubernetes cluster you already have: GKE, EKS, AKS, DOKS, k3s or self-managed. All planes go into that one cluster.
 
 The script is `scripts/cluster/install.sh`. It follows the upstream v1.3.x guide "Run OpenChoreo in Your Environment", Steps 1 to 7, with the same chart versions. It is not a copy of the k3d installer.
 
@@ -20,7 +20,7 @@ Memory with both add-ons: 5.2 GiB on the node with OpenSearch, 1.9 GiB on the ot
 
 What these runs found, now handled by the installer:
 
-- Chart 1.3.4 refuses its own `.invalid` placeholder URLs; the guide's Step 7 does not set `observer.controlPlaneApiUrl` and `OBSERVER_BASE_URL`.
+- Chart 1.3.5 refuses its own `.invalid` placeholder URLs; the guide's Step 7 does not set `observer.controlPlaneApiUrl` and `OBSERVER_BASE_URL`.
 - Fluent Bit runs on the host network, and the chart's namespace NetworkPolicy admits only pods. On a multi-node Cilium cluster Fluent Bit on the other nodes waits forever for OpenSearch. The installer adds a CiliumNetworkPolicy for port 9200 from the nodes. Other policy engines (Calico, Azure NPM) are not handled.
 - AKS edits cert-manager's webhook configuration, so a Helm 4 rerun conflicts. The installer passes `--force-conflicts` to `helm upgrade` under Helm 4.
 - Audit logging (API, observer, logs module) is turned on with the observability add-on, as in the k3d installer.
@@ -39,7 +39,7 @@ Known limit: ThunderID keeps the observer MCP resource as `http://observer.openc
 - A default StorageClass. OpenBao, ThunderID and the observability plane use volumes.
 - Cluster-admin. The script checks `kubectl auth can-i '*' '*' --all-namespaces`.
 - Tools on your machine: `kubectl` (1.34+), `helm` (3.12+), `curl`, and `dig` or `nslookup`.
-- Outbound internet from the cluster and from your machine: charts come from ghcr.io, quay.io and cr.kgateway.dev; values files and samples come from raw.githubusercontent.com at tag `v1.3.4`. The domains use nip.io, a public DNS service, so your machine must resolve `*.nip.io`. Some home routers and corporate resolvers block answers that point at private IPs (DNS rebinding protection). Then nip.io names for a private LoadBalancer IP do not resolve.
+- Outbound internet from the cluster and from your machine: charts come from ghcr.io, quay.io and cr.kgateway.dev; values files and samples come from raw.githubusercontent.com at tag `v1.3.5`. The domains use nip.io, a public DNS service, so your machine must resolve `*.nip.io`. Some home routers and corporate resolvers block answers that point at private IPs (DNS rebinding protection). Then nip.io names for a private LoadBalancer IP do not resolve.
 - With `--with-build`, the cluster pushes images to ttl.sh.
 
 Node sizing: the guide gives no sizing numbers. Measured on AKS with both add-ons: pods request 3.8 CPU cores (1.6 of them for the observability plane) and use about 4.4 GiB of memory. CPU requests, not memory, are the limit: one 4 vCPU node is full before the smoke tests deploy anything, so use at least 2 nodes of 4 vCPU and 16 GiB (or one 8 vCPU node). Without the add-ons the requests drop to about 2.2 cores, so one 4 vCPU node should do (not measured on AKS).
@@ -175,4 +175,4 @@ Deleting the namespaces deletes the LoadBalancer Services, which releases the cl
 | Metrics StatefulSet rollout wait | yes | no (the guide does not wait) |
 | CoreDNS rewrite, machine-id fix | yes | not needed |
 
-Both pin OpenChoreo charts 1.3.4, cert-manager v1.19.4, ESO 2.0.1, OpenBao 0.25.6, ThunderID 1.0.1, Gateway API v1.5.1, and the observability modules (logs 0.7.0, traces 0.8.0, metrics 0.8.0, events 0.1.2). The guide names the module versions only as constants. That they match the k3d pins is an assumption.
+Both pin OpenChoreo charts 1.3.5, cert-manager v1.19.4, ESO 2.0.1, OpenBao 0.25.6, ThunderID 1.0.1, Gateway API v1.5.1, and the observability modules (logs 0.7.0, traces 0.8.0, metrics 0.8.0, events 0.1.2). The guide names the module versions only as constants. That they match the k3d pins is an assumption.

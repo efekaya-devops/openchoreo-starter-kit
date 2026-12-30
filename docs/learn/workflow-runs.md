@@ -26,7 +26,7 @@ Timing (measured): cold build ~7 min (base image pull), warm ~1.5 min.
 
 ## Argo Workflows image
 
-The workflow plane chart (1.3.4) defaults to Argo Workflows v4.0.8, which still trusts the
+The workflow plane chart (1.3.5) defaults to Argo Workflows v4.0.8, which still trusts the
 compromised eMudhra certificate authorities. The OpenRiti upgrade guide says to pass
 `--set argo-workflows.images.tag=v4.0.15`. Both installers (`scripts/install/install.sh` and
 `scripts/cluster/install.sh`) do. `helm template` shows the tag on the controller image and on
@@ -35,12 +35,14 @@ its `--executor-image`. Test `43-argo-workflows-image.sh` checks every `argoproj
 with the leading `v` removed, because `sort -V` sorts `4.0.15` before any string that starts
 with `v`.
 
-## What works on this cluster (arm64 k3d)
+## What works
 
-- `paketo-buildpacks-builder` is broken here: checkout succeeds, then the
-  buildpack detector panics (`could not parse '0.7' as version`) and the
-  run fails after ~2 min. Upstream lifecycle/buildpack mismatch; do not
-  debug it. **Use `dockerfile-builder`.**
+- `paketo-buildpacks-builder` works on amd64 and fails on arm64. Measured in CI on
+  2026-12-30 with the sample `/service-python-reading-list` (`scripts/ci/paketo-probe.sh`):
+  amd64 succeeded in 171 s; arm64 failed with `/cnb/lifecycle/analyzer: Exec format error`,
+  so the lifecycle binary in the builder image is not an arm64 one. On Colima (Apple silicon)
+  the run got further and the buildpack detector panicked (`could not parse '0.7' as version`).
+  **Use `dockerfile-builder`**, which works on both.
 - Working build (measured): public repo
   `https://github.com/openchoreo/sample-workloads`, `appPath:
   /service-go-greeter` (has a Dockerfile + `workload.yaml` descriptor,
