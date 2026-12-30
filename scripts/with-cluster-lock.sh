@@ -7,7 +7,7 @@ set -uo pipefail
 L=acceptance-lock
 until kubectl create configmap "$L" -n default --from-literal=holder="$(hostname):$$" >/dev/null 2>&1; do
   ts=$(kubectl get configmap "$L" -n default -o jsonpath='{.metadata.creationTimestamp}' 2>/dev/null)
-  if [ -n "$ts" ] && [ $(( $(date +%s) - $(TZ=UTC date -j -f %Y-%m-%dT%H:%M:%SZ "$ts" +%s) )) -gt 1200 ]; then
+  if [ -n "$ts" ] && [ $(( $(date +%s) - $(TZ=UTC date -j -f %Y-%m-%dT%H:%M:%SZ "$ts" +%s 2>/dev/null || date -d "$ts" +%s) )) -gt 1200 ]; then
     echo "removing stale $L from $ts"; kubectl delete configmap "$L" -n default --ignore-not-found >/dev/null
   else
     echo "waiting for $L (held since $ts)"; sleep 10

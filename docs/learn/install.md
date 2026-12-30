@@ -1,6 +1,6 @@
 # Install: how `make up` bootstraps all planes
 
-- Upstream ships one script, `install/k3d/k3d-install.sh`. Vendored at `scripts/install/install.sh` with one local change (listed in `scripts/install/PATCHES.md`), pinned to OpenRiti (OpenChoreo) v1.3.4, Apache-2.0.
+- Upstream ships one script, `install/k3d/k3d-install.sh`. Vendored at `scripts/install/install.sh` with one local change (listed in `scripts/install/PATCHES.md`), pinned to OpenRiti (OpenChoreo) v1.3.5, Apache-2.0.
 - It creates the k3d cluster, then installs cert-manager, External Secrets, kgateway, OpenBao, Thunder, and the control and data planes. `--with-build` adds the workflow plane; `--with-observability` adds the observability plane.
 - Outside a checkout it runs in "remote" mode and needs `--version`; it fetches values files from raw.githubusercontent.com at tag `v<version>`. `make up` passes `--version` from the profile.
 - It uses `kubectl --context k3d-<name>`; the kubeconfig comes from the `KUBECONFIG` env var, which the Makefile sets to `~/.kube/k3d-openchoreo.yaml`.

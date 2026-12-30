@@ -4,7 +4,7 @@ CLUSTER_KUBECONFIG := $(or $(KUBECONFIG),$(HOME)/.kube/config)
 # Local platform on k3d. The kubeconfig is never merged into ~/.kube/config.
 export KUBECONFIG := $(HOME)/.kube/k3d-openchoreo.yaml
 SHELL := /bin/bash
-SCRIPTS := $(wildcard scripts/*.sh tests/acceptance/*.sh scripts/cluster/*.sh) scripts/install/prod-dataplane.sh scripts/install/finops.sh
+SCRIPTS := $(wildcard scripts/*.sh tests/acceptance/*.sh tests/lib/*.sh scripts/cluster/*.sh scripts/ci/*.sh) scripts/install/prod-dataplane.sh scripts/install/finops.sh
 # multicluster/ holds Helm values and a k3d config, not Kubernetes manifests.
 # base/ is checked as rendered by scripts/platform-manifests.sh; overlays/ holds kustomizations;
 # gitops/ needs the gitops namespace (make gitops) and is checked client-side.

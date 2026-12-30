@@ -26,7 +26,7 @@ Timing (measured): cold build ~7 min (base image pull), warm ~1.5 min.
 
 ## Argo Workflows image
 
-The workflow plane chart (1.3.4) defaults to Argo Workflows v4.0.8, which still trusts the
+The workflow plane chart (1.3.5) defaults to Argo Workflows v4.0.8, which still trusts the
 compromised eMudhra certificate authorities. The OpenRiti upgrade guide says to pass
 `--set argo-workflows.images.tag=v4.0.15`. Both installers (`scripts/install/install.sh` and
 `scripts/cluster/install.sh`) do. `helm template` shows the tag on the controller image and on

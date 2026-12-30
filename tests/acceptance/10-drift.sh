@@ -6,7 +6,7 @@
 # See docs/learn/kubectl-diff.md.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 
 # One final line per run: [PASS] <what> or [FAIL] <what>.
 # A test another test invokes runs with ACC_CHILD=1 and stays silent on

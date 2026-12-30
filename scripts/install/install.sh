@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Vendored from https://raw.githubusercontent.com/openchoreo/openchoreo/v1.3.4/install/k3d/k3d-install.sh
-# OpenRiti (OpenChoreo) v1.3.4, Apache-2.0. Locally patched: see PATCHES.md; re-vendor to upgrade.
+# Vendored from https://raw.githubusercontent.com/openchoreo/openchoreo/v1.3.5/install/k3d/k3d-install.sh
+# OpenRiti (OpenChoreo) v1.3.5, Apache-2.0. Locally patched: see PATCHES.md; re-vendor to upgrade.
 set -euo pipefail
 
 # Installs OpenChoreo on a local k3d cluster end to end: cluster, prerequisites,
@@ -145,12 +145,12 @@ require_tools() {
 }
 
 create_cluster() {
-    if k3d cluster list 2>/dev/null | grep -q "^${CLUSTER_NAME} "; then
+    if k3d cluster list 2>/dev/null | grep "^${CLUSTER_NAME} " >/dev/null; then
         info "cluster '${CLUSTER_NAME}' already exists, skipping creation"
     else
         step "Creating k3d cluster '${CLUSTER_NAME}'"
         # Colima's embedded DNS breaks k3d's default DNS fix; disable it there.
-        if docker info --format '{{.Name}}' 2>/dev/null | grep -qi colima; then
+        if docker info --format '{{.Name}}' 2>/dev/null | grep -i colima >/dev/null; then
             info "Colima detected — disabling k3d DNS fix (K3D_FIX_DNS=0)"
             export K3D_FIX_DNS=0
         fi

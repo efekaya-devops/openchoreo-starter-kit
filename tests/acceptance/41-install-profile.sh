@@ -21,7 +21,7 @@ acc_finish() {
 trap 'rc=$?; cleanup 2>/dev/null || true; acc_finish "$rc"' EXIT
 
 out=$(make -n up PROFILE=local)
-grep -q -- '--version 1.3.4 --with-build --with-observability' <<<"$out" \
+grep -q -- '--version 1.3.5 --with-build --with-observability' <<<"$out" \
   || { echo "local: flags missing from: $out"; exit 1; }
 
 out=$(make -n up PROFILE=example-small)

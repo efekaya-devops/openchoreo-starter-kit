@@ -48,7 +48,7 @@ for project in default other; do
     --overrides="{\"spec\":{\"containers\":[{\"name\":\"p\",\"image\":\"$img\",\"securityContext\":{\"privileged\":true}}]}}" 2>&1); then
     echo "FAIL: privileged pod was admitted in $ns"; exit 1
   fi
-  echo "$out" | grep -q 'violates PodSecurity' || { echo "FAIL: rejection in $ns lacks 'violates PodSecurity':"; echo "$out"; exit 1; }
+  grep -q 'violates PodSecurity' <<<"$out" || { echo "FAIL: rejection in $ns lacks 'violates PodSecurity':"; echo "$out"; exit 1; }
   cleanup
   echo "ok: privileged pod refused in $ns"
 done

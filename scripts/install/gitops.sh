@@ -30,7 +30,7 @@ if ! kc -n gitops get secret gitea-admin >/dev/null 2>&1; then
 fi
 PW=$(kc -n gitops get secret gitea-admin -o jsonpath='{.data.password}' | base64 -d)
 kc -n gitops rollout status deploy/gitea --timeout=300s
-kc -n gitops exec deploy/gitea -- gitea admin user list 2>/dev/null | grep -qw "$GITEA_ADMIN" \
+kc -n gitops exec deploy/gitea -- gitea admin user list 2>/dev/null | grep -w "$GITEA_ADMIN" >/dev/null \
   || kc -n gitops exec deploy/gitea -- gitea admin user create --admin --username "$GITEA_ADMIN" \
        --password "$PW" --email "$GITEA_ADMIN@gitea.local" --must-change-password=false
 

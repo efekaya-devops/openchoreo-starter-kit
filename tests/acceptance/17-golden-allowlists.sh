@@ -43,8 +43,7 @@ ready_field() { # component, field (reason|status|message)
   kubectl get component "$1" -n default -o jsonpath="{.status.conditions[?(@.type==\"Ready\")].$2}" 2>/dev/null || true
 }
 wait_reason() { # component, expected reason, expected status
-  local i
-  for i in $(seq 1 24); do
+  for _ in $(seq 1 24); do
     if [ "$(ready_field "$1" reason)" = "$2" ] && [ "$(ready_field "$1" status)" = "$3" ]; then
       echo "ok: $1 Ready=$3 reason=$2"; return 0
     fi

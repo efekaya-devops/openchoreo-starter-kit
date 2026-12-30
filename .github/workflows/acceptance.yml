@@ -1,0 +1,44 @@
+name: acceptance
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full:
+    name: full install (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - run: bash scripts/ci/tools.sh
+      - run: make preflight
+      - name: Install both clusters and the add-ons
+        run: |
+          start=$SECONDS
+          make up
+          make up-prod
+          make platform
+          make gitops
+          make finops
+          echo "install took $((SECONDS - start))s on ${{ matrix.arch }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          free -m | sed -n 1,2p
+      - name: Acceptance tests
+        run: bash scripts/ci/run-tests.sh
+      - name: What failed
+        if: failure()
+        run: bash scripts/ci/diagnose.sh

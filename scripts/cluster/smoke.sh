@@ -6,7 +6,7 @@
 # calls of the tests go through `kubectl exec` into one curl pod in namespace starter-kit-smoke
 # (see tests/lib/env.sh); the pod is removed at the end.
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 
 usage() { echo "usage: $0 --context <ctx> [--addons] [--in-cluster-curl]" >&2; exit 2; }
 ctx="" addons=0 incluster=0

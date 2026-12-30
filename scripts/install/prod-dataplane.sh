@@ -11,7 +11,7 @@ GATEWAY_API_VERSION="v1.5.1"
 CERT_MANAGER_VERSION="v1.19.4"
 ESO_VERSION="2.0.1"
 KGATEWAY_VERSION="v2.3.1"
-OC_VERSION="1.3.4"
+OC_VERSION="1.3.5"
 RAW="https://raw.githubusercontent.com/openchoreo/openchoreo/v${OC_VERSION}"
 HELM_REPO="oci://ghcr.io/openchoreo/helm-charts"
 NS=openchoreo-data-plane
@@ -30,7 +30,7 @@ step() { echo; echo "==> $1"; }
 # network gateway (the VM), where the clusters publish their ports.
 host_entry() {
   local k="$1" gw hosts
-  "$k" -n kube-system get configmap coredns -o jsonpath='{.data.NodeHosts}' | grep -q host.k3d.internal && return 0
+  "$k" -n kube-system get configmap coredns -o jsonpath='{.data.NodeHosts}' | grep host.k3d.internal >/dev/null && return 0
   gw=$(docker network inspect "$2" -f '{{(index .IPAM.Config 0).Gateway}}')
   hosts=$("$k" -n kube-system get configmap coredns -o jsonpath='{.data.NodeHosts}')
   "$k" -n kube-system patch configmap coredns --type merge \
@@ -41,7 +41,7 @@ host_entry() {
 
 step "Expose the control-plane cluster-gateway"
 if kc get gateway gateway-default -n openchoreo-control-plane \
-  -o jsonpath='{.spec.listeners[*].name}' | grep -qw tls-passthrough; then
+  -o jsonpath='{.spec.listeners[*].name}' | grep -w tls-passthrough >/dev/null; then
   echo "tls-passthrough listener exists: skipping helm upgrade"
 else
   # --force-conflicts: the chart takes over the cluster-gateway-ca ConfigMap that
@@ -63,7 +63,7 @@ kc create configmap cluster-gateway-ca --from-file=ca.crt="${TMPDIR:-/tmp}/cp-gw
 for _ in $(seq 24); do
   kc get gateway gateway-default -n openchoreo-control-plane \
     -o jsonpath='{range .status.listeners[*]}{.name}={.conditions[?(@.type=="Accepted")].status} {end}' \
-    | grep -q 'tls-passthrough=True' && break
+    | grep 'tls-passthrough=True' >/dev/null && break
   sleep 5
 done
 [ "$(kc get clusterdataplane default -o jsonpath='{.status.agentConnection.connected}')" = true ] || {
@@ -82,7 +82,7 @@ if k3d cluster list openchoreo-prod >/dev/null 2>&1; then
   echo "exists: skipping"
 else
   # Colima's embedded DNS breaks k3d's DNS fix.
-  docker info --format '{{.Name}}' 2>/dev/null | grep -qi colima && export K3D_FIX_DNS=0
+  docker info --format '{{.Name}}' 2>/dev/null | grep -i colima >/dev/null && export K3D_FIX_DNS=0
   KUBECONFIG="$PROD_KC" k3d cluster create --config platform/multicluster/config-prod.yaml \
     --kubeconfig-switch-context=false
 fi

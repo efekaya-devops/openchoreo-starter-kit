@@ -31,8 +31,8 @@ REDIRECT=$CONSOLE_REDIRECT
 command -v jq >/dev/null || { echo "FAIL: jq required"; exit 1; }
 
 wait_http() { # name url
-  local code=000 i
-  for i in $(seq 1 30); do
+  local code=000
+  for _ in $(seq 1 30); do
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$2" || true)
     case "$code" in 2*|3*) echo "ok: $1 -> $code"; return 0 ;; esac
     sleep 2
