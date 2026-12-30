@@ -22,7 +22,7 @@ spec:
         url: "https://github.com/openchoreo/sample-workloads"
         revision:
           branch: main
-        appPath: "/service-go-greeter"
+        appPath: "/service-python-reading-list"
 ---
 apiVersion: openchoreo.dev/v1alpha1
 kind: WorkflowRun
@@ -41,7 +41,7 @@ spec:
         url: "https://github.com/openchoreo/sample-workloads"
         revision:
           branch: main
-        appPath: "/service-go-greeter"
+        appPath: "/service-python-reading-list"
 Y
 start=$SECONDS result=timeout
 while [ $((SECONDS - start)) -lt 600 ]; do
