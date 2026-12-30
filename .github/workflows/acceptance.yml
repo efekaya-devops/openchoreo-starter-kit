@@ -33,8 +33,9 @@ jobs:
         run: |
           start=$SECONDS
           make up
-          make up-prod
           make platform
+          make up-prod
+          bash scripts/move-production-env.sh
           make gitops
           make finops
           echo "install took $((SECONDS - start))s on ${{ matrix.arch }}" | tee -a "$GITHUB_STEP_SUMMARY"
