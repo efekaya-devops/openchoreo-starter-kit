@@ -66,8 +66,13 @@ for _ in $(seq 24); do
     | grep 'tls-passthrough=True' >/dev/null && break
   sleep 5
 done
+# The gateway upgrade above drops the agent's connection; it retries every 5 s (a GitHub amd64 runner checked too early).
+for _ in $(seq 36); do
+  [ "$(kc get clusterdataplane default -o jsonpath='{.status.agentConnection.connected}')" = true ] && break
+  sleep 5
+done
 [ "$(kc get clusterdataplane default -o jsonpath='{.status.agentConnection.connected}')" = true ] || {
-  echo "fail: agent of plane default not connected" >&2; exit 1; }
+  echo "fail: agent of plane default not connected after 180 s" >&2; exit 1; }
 
 step "host.k3d.internal on the first cluster"
 host_entry kc k3d-openchoreo
